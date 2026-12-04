@@ -38,7 +38,7 @@ Any unknown hash (`#foo`) goes to `#/`. Hash routes keep refreshes working on Gi
 | Housing material select | `select-housing-mat` | 9 materials; default aluminum 6061 | R3 |
 | Load field (optional) | `field-load` | Radial load in kN; blank means no check | G3, B1 |
 | 2D/3D segmented control | `view-2d`, `view-3d` | Switches the drawing area | R4, R5 |
-| View presets (3D only) | `cam-iso`, `cam-front`, `cam-right`, `cam-top`, `cam-bottom`, `cam-back`, `cam-left`, all in one segmented control | Moves the camera in 0.4 s | R5 |
+| View presets (3D only) | `cam-iso`, `cam-front`, `cam-right`, `cam-top`, `cam-bottom`, `cam-back`, `cam-left`, all in one segmented control; none selected after a manual orbit or zoom, and clicking one always moves the camera back | Moves the camera in 0.4 s | R5 |
 | First-run hint strip | `hint` | "1 Set shaft", "2 Drag the housing wall", "3 Click a bearing to try it"; hides after the first drag; returns after Reset | SC, I1 |
 | 2D drawing (SVG, mm units) | `drawing-2d` | Half-section: shaft, housing, bearing, dimensions | R4 |
 | Bore handle | `handle-bore` | Drag up and down or use arrow keys; sets the housing bore; clamp shaft + 2 to 80 mm; snaps to 1 mm | R4 |

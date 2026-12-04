@@ -65,3 +65,37 @@ test('D16 with nothing chosen, Drawing settings draws a sample bearing that fits
   await page.getByTestId('settings-close').click()
   await expect(page.getByTestId('tried-bearing')).toHaveCount(0)
 })
+
+test('orbiting or zooming deselects the preset; clicking it again goes back to it', async ({ page }) => {
+  await page.goto('/#/')
+  await page.evaluate(() => localStorage.clear())
+  await page.reload()
+  await page.getByTestId('view-3d').click()
+  const canvas = page.getByTestId('drawing-3d-canvas')
+  await canvas.waitFor()
+  await page.waitForTimeout(800)
+  const iso = page.getByTestId('cam-iso')
+  await expect(iso).toHaveAttribute('aria-checked', 'true')
+  const before = await canvas.screenshot()
+  const c = (await canvas.boundingBox())!
+  // orbit
+  await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(c.x + c.width / 2 + 120, c.y + c.height / 2 + 40, { steps: 10 })
+  await page.mouse.up()
+  await expect(page.locator('[data-testid^="cam-"][aria-checked="true"]')).toHaveCount(0)
+  expect((await canvas.screenshot()).equals(before)).toBe(false)
+  // clicking the same preset brings the camera back
+  await iso.click()
+  await expect(iso).toHaveAttribute('aria-checked', 'true')
+  await page.waitForTimeout(1200)
+  expect((await canvas.screenshot()).equals(before)).toBe(true)
+  // zoom also deselects
+  await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2)
+  await page.mouse.wheel(0, -200)
+  await expect(page.locator('[data-testid^="cam-"][aria-checked="true"]')).toHaveCount(0)
+  // a plain click on the canvas (no movement) keeps the preset
+  await iso.click()
+  await page.mouse.click(c.x + c.width / 2, c.y + c.height / 2)
+  await expect(iso).toHaveAttribute('aria-checked', 'true')
+})

@@ -13,7 +13,7 @@
     "typecheck": "tsc -b",
     "lint:css": "stylelint \"src/**/*.css\"",
     "check": "npm run typecheck && npm run lint && npm run lint:css && npm run test",
-    "e2e": "playwright test",
+    "e2e": "playwright test --grep-invert @perf && playwright test --grep @perf --workers=1",
     "check:ui": "playwright test e2e/layout.spec.ts e2e/tooltips.spec.ts e2e/a11y.spec.ts"
   },
   "dependencies": {

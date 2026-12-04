@@ -1,5 +1,5 @@
 // S1 Workspace: toolbar, drawing (2D/3D), weights + chart, tray. Screen list S1.
-import { lazy, Suspense, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { CameraPresets } from '../components/CameraPresets'
 import { DrawingSettings } from '../components/DrawingSettings'
 import { Banner } from '../components/Banner'
@@ -64,6 +64,10 @@ export function Workspace({ s, dispatch, settingsOpen, onCloseSettings }: Props)
   const result = tried ? tryBearing({ ...space, shaftDensity: shaftMat.density, housingDensity: housingMat.density }, tried) : null
   const fresh = newIds(s)
   const [no3d, setNo3d] = useState(false)
+  // The camera left its preset (orbit, pan or zoom): no preset is shown as selected until one is clicked.
+  const [camFree, setCamFree] = useState(false)
+  const [camKey, setCamKey] = useState(0)
+  useEffect(() => setCamFree(false), [s.view])
   const scene = useMemo<Scene3D>(
     () => ({
       shaft: s.shaft, bore: s.bore, width: s.width, shaftMat, housingMat, steel: materialByName('Stainless steel 304'),
@@ -120,7 +124,16 @@ export function Workspace({ s, dispatch, settingsOpen, onCloseSettings }: Props)
           onCommit={(v) => dispatch({ type: 'load', load: v })}
         />
         <Segmented label="Drawing" value={s.view} onChange={(view) => dispatch({ type: 'view', view })} options={[{ value: '2d', label: '2D', testid: 'view-2d' }, { value: '3d', label: '3D', testid: 'view-3d' }]} />
-        {s.view === '3d' && <CameraPresets value={s.cam} onChange={(cam) => dispatch({ type: 'cam', cam })} />}
+        {s.view === '3d' && (
+          <CameraPresets
+            value={camFree ? null : s.cam}
+            onChange={(cam) => {
+              dispatch({ type: 'cam', cam })
+              setCamFree(false)
+              setCamKey((k) => k + 1)
+            }}
+          />
+        )}
       </div>
       {no3d && (
         <Banner kind="warning" testid="banner-no3d" onClose={() => setNo3d(false)}>
@@ -168,6 +181,8 @@ export function Workspace({ s, dispatch, settingsOpen, onCloseSettings }: Props)
                   <Viewer3D
                     scene={scene}
                     cam={s.cam}
+                    camKey={camKey}
+                    onUserMove={() => setCamFree(true)}
                     onUnavailable={() => {
                       setNo3d(true)
                       dispatch({ type: 'view', view: '2d' })

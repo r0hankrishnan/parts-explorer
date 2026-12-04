@@ -138,3 +138,7 @@ On http://localhost:5173/ (no ?debug):
 6. The settings panel text all sits inside the card, including at a 1024 px wide window (`npm run check:ui` checks this).
 7. Switch to 3D: all 7 views (Iso, Front, Right, Top, Bottom, Back, Left) are in one row; no More menu.
 8. Screen reader (VoiceOver: Cmd+F5): Tab once: "Skip to bearing list". Click the 6301 card: VoiceOver reads "6301 doesn't fit: Outer diameter 9 mm too big, Width 2 mm too wide". Open Export with Enter: focus is on the first format; Esc returns to Export.
+
+## Follow-up: preset views deselect after a manual move
+In 3D on http://localhost:5173/: Iso is selected. Drag to orbit: no view is selected. Click Iso: the camera eases back to the same Iso view and Iso is selected. Scroll to zoom: deselected again. A plain click on the model (no drag) keeps Iso selected.
+Browser tab icon: the bearing mark shows on the tab in Chrome, Firefox and Safari (hard reload with Cmd+Shift+R if an old icon is cached).

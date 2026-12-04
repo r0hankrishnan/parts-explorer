@@ -194,7 +194,7 @@ Rules:
 Decided by the team (see the decision log). Carbon was designed alongside IBM Plex (same grid, stroke weight and corner style), so icons and type read as one system, and it avoids the generic look of the default library. Requirement 2 is updated to match.
 
 ### 7.1 App mark (v1.6)
-A ball bearing seen end-on (outer ring, inner ring, 8 balls) in `--color-primary`, 28 px, left of the app name in the top bar (`src/ui/BrandMark.tsx`, `currentColor`). The browser icon `public/favicon.svg` is the same drawing; a file can't read CSS variables, so its hex is the one exception, checked against the token by tests/brand.test.ts. It is not an icon and is never used elsewhere.
+A ball bearing seen end-on (outer ring, inner ring, 8 balls) in `--color-primary`, 28 px, left of the app name in the top bar (`src/ui/BrandMark.tsx`, `currentColor`). The browser icon `public/favicon.svg` is the same drawing (with PNG copies rendered from it: `favicon-32.png` for browsers without SVG tab icons, `apple-touch-icon.png` 180 px on white for iOS); a file can't read CSS variables, so its hex is the one exception, checked against the token by tests/brand.test.ts. It is not an icon and is never used elsewhere.
 
 **Allowed set (18 icons; Export added in v1.6, D15). Lint rejects any other import.**
 
@@ -383,7 +383,7 @@ Info: primary-light background with Information icon and text. Warning: conflict
 - Bearing rings: stainless steel from the catalog data, whether or not the bearing fits (D12; Drawing settings can switch to a status tint or full status color). The overlap with the housing is a **solid** conflict-amber volume with plain conflict cut faces, drawn with a polygon offset so it never flickers against the faces it shares with the outer ring and the housing bore. While the mouse is on it, it glows softly toward `--color-conflict-light` (emissive 0.1–0.5) over `--dur-pulse`; steady 0.3 with reduced motion. Other cut faces use the section hatch in `--color-line`.
 - The axis widget is monochrome: `--color-line-strong` lines with X, Y and Z text labels. CAD's usual red/green/blue would add three colors outside the palette. (TD default; we can revisit in Step 3)
 - Zoom (v1.5): our own wheel handler instead of OrbitControls' (which moves a fixed 5% per wheel event whatever the scroll amount, and only toward the center). Zoom is proportional to the scroll amount, trackpad pinch works, it zooms toward the point under the cursor, and the distance is limited to 0.6× to 8× the scene size.
-- Preset buttons: Iso, Front, Right, Top, Bottom, Back and Left, all in one segmented control (R5; v1.6, the overflow menu was removed because the toolbar has room). Camera moves take `--dur-camera`.
+- Preset buttons: Iso, Front, Right, Top, Bottom, Back and Left, all in one segmented control (R5; v1.6, the overflow menu was removed because the toolbar has room). The selected preset clears as soon as the user orbits, pans or zooms (the view no longer matches it), and clicking any preset, including the last one, moves the camera there and clears leftover orbit momentum so it lands exactly (v1.6). Camera moves take `--dur-camera`.
 
 ## 13. Accessibility rules (WCAG 2.2 AA)
 - Contrast: see §2.9. Every status uses icon, word and pattern.

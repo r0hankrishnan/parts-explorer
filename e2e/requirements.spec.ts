@@ -1,5 +1,6 @@
 // Timing requirements, measured in the browser (docs/requirements-trace.md): R4/R7 drag → list and number
 // update, R6 Try → drawing, R5 dimension change → 3D model, R5 frame rate. Each must be under 0.1 s (30 fps for R5).
+// Tagged @perf: `npm run e2e` runs them in a separate pass with one worker, so other tests don't compete for the CPU.
 import { expect, test, type Page } from '@playwright/test'
 
 const nextPaint = 'new Promise((r) => requestAnimationFrame(() => r(performance.now())))'
@@ -10,7 +11,7 @@ async function fresh(page: Page, url = '/?debug#/') {
   await page.reload()
 }
 
-test('R4/R7 dragging the housing wall: pointermove to painted list and numbers stays under 0.1 s', async ({ page }) => {
+test('R4/R7 dragging the housing wall: pointermove to painted list and numbers stays under 0.1 s @perf', async ({ page }) => {
   await fresh(page)
   const h = (await page.locator('[data-testid="handle-bore"] .handle-vis').boundingBox())!
   const x = h.x + h.width / 2
@@ -26,7 +27,7 @@ test('R4/R7 dragging the housing wall: pointermove to painted list and numbers s
   expect(max).toBeLessThan(100)
 })
 
-test('R6 Try: click to the bearing painted in the drawing stays under 0.1 s', async ({ page }) => {
+test('R6 Try: click to the bearing painted in the drawing stays under 0.1 s @perf', async ({ page }) => {
   await fresh(page)
   const ms = await page.evaluate(
     (paint) =>
@@ -47,7 +48,7 @@ test('R6 Try: click to the bearing painted in the drawing stays under 0.1 s', as
   await expect(page.getByTestId('fix-panel')).toContainText('Outer diameter 4 mm too big')
 })
 
-test('R5 live updates: a dimension change reaches the 3D model within 0.1 s, outside Ø included', async ({ page }) => {
+test('R5 live updates: a dimension change reaches the 3D model within 0.1 s, outside Ø included @perf', async ({ page }) => {
   await fresh(page)
   await page.getByTestId('view-3d').click()
   await page.getByTestId('drawing-3d-canvas').waitFor()
@@ -72,7 +73,7 @@ test('R5 live updates: a dimension change reaches the 3D model within 0.1 s, out
   expect(ms).toBeLessThan(100)
 })
 
-test('R5 smoothness: orbiting the 3D view runs at 30 fps or better', async ({ page }) => {
+test('R5 smoothness: orbiting the 3D view runs at 30 fps or better @perf', async ({ page }) => {
   await fresh(page)
   await page.getByTestId('view-3d').click()
   const c = (await page.getByTestId('drawing-3d-canvas').boundingBox())!

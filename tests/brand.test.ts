@@ -9,7 +9,18 @@ describe('app mark (style guide §7.1)', () => {
     const hexes = [...new Set(svg.match(/#[0-9A-Fa-f]{6}/g))]
     expect(hexes).toEqual([COLORS['color-primary']])
   })
-  it('index.html links it as the browser icon, relative to the Pages base path', () => {
-    expect(readFileSync('index.html', 'utf8')).toContain('<link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />')
+  it('index.html links it as the browser icon (SVG, plus PNG for browsers without SVG icons), relative to the Pages base path', () => {
+    const html = readFileSync('index.html', 'utf8')
+    expect(html).toContain('<link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />')
+    expect(html).toContain('<link rel="icon" type="image/png" sizes="32x32" href="%BASE_URL%favicon-32.png" />')
+    expect(html).toContain('<link rel="apple-touch-icon" href="%BASE_URL%apple-touch-icon.png" />')
+  })
+  it('the PNG icons exist at the sizes linked (32 and 180 px)', () => {
+    const size = (f: string) => {
+      const b = readFileSync(f)
+      return [b.readUInt32BE(16), b.readUInt32BE(20)]
+    }
+    expect(size('public/favicon-32.png')).toEqual([32, 32])
+    expect(size('public/apple-touch-icon.png')).toEqual([180, 180])
   })
 })

@@ -58,6 +58,9 @@ export class Viewer {
   private hot = false
   private hotT0 = 0
   onFps: ((fps: number) => void) | null = null
+  /** The user orbited, panned or zoomed: the camera is no longer at a preset view. */
+  onUserMove: (() => void) | null = null
+  private dragging = false
 
   constructor(private host: HTMLElement) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true })
@@ -70,6 +73,19 @@ export class Viewer {
     // Our own wheel zoom (below): OrbitControls r160 moves a fixed 5% per wheel event whatever the scroll
     // amount, and only toward the center, so trackpads and mouse wheels both felt stepped and slow.
     this.controls.enableZoom = false
+    // A press alone isn't a move; the first camera change during a press is (damping after release isn't).
+    this.controls.addEventListener('start', () => {
+      this.dragging = true
+    })
+    this.controls.addEventListener('change', () => {
+      if (!this.dragging) return
+      this.dragging = false
+      this.tween = null
+      this.onUserMove?.()
+    })
+    this.controls.addEventListener('end', () => {
+      this.dragging = false
+    })
     const pmrem = new THREE.PMREMGenerator(this.renderer)
     this.envTex = pmrem.fromScene(new RoomEnvironment(this.renderer), 0.04).texture
     this.scene.environment = this.envTex
@@ -107,6 +123,10 @@ export class Viewer {
     const to = new THREE.Vector3(...VIEWS[v]).normalize().multiplyScalar(dist)
     const ms = this.display ? Number(this.display.cameraMs) : 400
     this.controls.target.set(0, 0, 0)
+    // Drop any orbit momentum left from the user's last drag, or it would push the camera off the preset.
+    this.controls.enableDamping = false
+    this.controls.update()
+    this.controls.enableDamping = true
     if (instant || reduceMotion() || !ms) {
       this.tween = null
       this.cam.position.copy(to)
@@ -159,6 +179,7 @@ export class Viewer {
     const p = this.ray.ray.intersectPlane(plane, new THREE.Vector3()) ?? this.controls.target.clone()
     this.cam.position.sub(p).multiplyScalar(k).add(p)
     this.controls.target.sub(p).multiplyScalar(k).add(p)
+    this.onUserMove?.()
   }
 
   private setHot(on: boolean) {
