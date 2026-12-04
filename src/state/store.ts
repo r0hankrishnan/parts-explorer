@@ -93,7 +93,7 @@ export function reducer(s: State, a: Action): State {
     case 'try': {
       const b = bearingById(a.id)
       if (!b || b.d !== s.shaft) return s
-      return { ...s, tried: b.id, ref: weightsOf(s) }
+      return { ...s, tried: b.id, ref: weightsOf(s), baseline: null } // choosing a bearing clears "New" (S1.3)
     }
     case 'untry':
       return { ...s, tried: null, ref: null }
@@ -141,7 +141,7 @@ export function parseSaved(raw: string | null): State | null | 'empty' {
     if (s.tried && bearingById(s.tried)?.d !== s.shaft) s.tried = null
     if (s.view !== '2d' && s.view !== '3d') s.view = '2d'
     if (s.load !== null && !(finite(s.load) && s.load > 0)) s.load = null
-    if (!Array.isArray(s.baseline)) s.baseline = null
+    s.baseline = null // "New" marks are about the last change in this visit, not a reload
     return s
   } catch {
     return null

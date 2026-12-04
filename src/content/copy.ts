@@ -6,7 +6,7 @@ import { type TryResult } from '../lib/tryBearing'
 
 export function shoulderLine(b: Bearing) {
   if (b.da_min === undefined || b.Da_max === undefined || b.r_min === undefined) return null
-  return `Shaft shoulder ≥ ${num(b.da_min)} mm · Housing shoulder ≤ ${num(b.Da_max)} mm · Corner radius ≤ ${num(b.r_min)} mm`
+  return `Shaft shoulder ≥ ${num(b.da_min)} mm, housing shoulder ≤ ${num(b.Da_max)} mm, corner radius ≤ ${num(b.r_min)} mm`
 }
 
 export function fixLine(t: TryResult) {
@@ -24,7 +24,7 @@ export function changeLabel(c: Change) {
   return `Set width to ${c.width} mm`
 }
 
-export const countText = (fit: number, near: number) => `${fit} fit · ${near} near ${near === 1 ? 'miss' : 'misses'}`
+export const countText = (fit: number, near: number) => `${fit} fit, ${near} near ${near === 1 ? 'miss' : 'misses'}`
 
 /** Chart text alternative (WCAG 1.1.1): "At 28 mm, 2 fit. Next step: 32 mm, 4 fit." */
 export function chartSummary(points: { bore: number; count: number }[], bore: number) {

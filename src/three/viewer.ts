@@ -67,6 +67,9 @@ export class Viewer {
     host.prepend(this.renderer.domElement)
     this.controls = new OrbitControls(this.cam, this.renderer.domElement)
     this.controls.enableDamping = true
+    // Our own wheel zoom (below): OrbitControls r160 moves a fixed 5% per wheel event whatever the scroll
+    // amount, and only toward the center, so trackpads and mouse wheels both felt stepped and slow.
+    this.controls.enableZoom = false
     const pmrem = new THREE.PMREMGenerator(this.renderer)
     this.envTex = pmrem.fromScene(new RoomEnvironment(this.renderer), 0.04).texture
     this.scene.environment = this.envTex
@@ -81,6 +84,7 @@ export class Viewer {
     this.scene.add(this.grp)
     this.renderer.domElement.addEventListener('pointermove', this.onPointer)
     this.renderer.domElement.addEventListener('pointerleave', this.onLeave)
+    this.renderer.domElement.addEventListener('wheel', this.onWheel, { passive: false })
     this.ro = new ResizeObserver(() => this.resize())
     this.ro.observe(host)
     this.resize()
@@ -115,6 +119,7 @@ export class Viewer {
     cancelAnimationFrame(this.raf)
     this.renderer.domElement.removeEventListener('pointermove', this.onPointer)
     this.renderer.domElement.removeEventListener('pointerleave', this.onLeave)
+    this.renderer.domElement.removeEventListener('wheel', this.onWheel)
     this.ro.disconnect()
     this.clear()
     this.hatch.forEach((t) => t.dispose())
@@ -135,6 +140,26 @@ export class Viewer {
   }
 
   private onLeave = () => this.setHot(false)
+
+  /** Smooth zoom toward the cursor, proportional to the scroll amount; trackpad pinch (ctrlKey) is faster. */
+  private onWheel = (e: WheelEvent) => {
+    e.preventDefault()
+    this.tween = null
+    const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY
+    const off = this.cam.position.clone().sub(this.controls.target)
+    const dist = off.length()
+    const size = Math.max(62, this.state ? outsideDiameter(this.state.bore) : 62)
+    const next = THREE.MathUtils.clamp(dist * Math.exp(dy * (e.ctrlKey ? 0.01 : 0.0015)), size * 0.6, size * 8)
+    const k = next / dist
+    if (Math.abs(k - 1) < 1e-4) return
+    // Zoom about the point under the cursor on the plane through the orbit target, facing the camera.
+    const rect = this.renderer.domElement.getBoundingClientRect()
+    this.ray.setFromCamera(new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1), this.cam)
+    const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(off.normalize(), this.controls.target)
+    const p = this.ray.ray.intersectPlane(plane, new THREE.Vector3()) ?? this.controls.target.clone()
+    this.cam.position.sub(p).multiplyScalar(k).add(p)
+    this.controls.target.sub(p).multiplyScalar(k).add(p)
+  }
 
   private setHot(on: boolean) {
     if (on && !this.hot) this.hotT0 = performance.now()

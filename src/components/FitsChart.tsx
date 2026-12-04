@@ -71,7 +71,7 @@ export function FitsChart({ shaft, width, bore, onBore }: { shaft: number; width
             <path d={d} fill="none" stroke="var(--color-primary)" strokeWidth={2} />
             <line x1={x(bore)} x2={x(bore)} y1={PAD.t} y2={y(0)} stroke="var(--color-line-strong)" strokeWidth={1} />
             <text x={Math.min(x(bore) + 4, w - PAD.r - 64)} y={PAD.t - 8} className="chart-readout">
-              {bore} mm · {cur} fit
+              {cur} fit at {bore} mm
             </text>
           </svg>
         )}

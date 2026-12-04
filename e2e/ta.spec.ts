@@ -56,7 +56,7 @@ test('corrupt storage shows the banner, not a crash (S1.18)', async ({ page }) =
   await page.evaluate(() => localStorage.setItem('bfe:v2', '{{{'))
   await page.reload()
   await expect(page.getByTestId('banner-corrupt')).toHaveText(/Couldn't restore your last session. Started fresh./)
-  await expect(page.getByTestId('tray-count')).toHaveText('2 fit · 4 near misses')
+  await expect(page.getByTestId('tray-count')).toHaveText('2 fit, 4 near misses')
 })
 
 test('100 kN load flags every card and keeps them in Fits (S1.13)', async ({ page }) => {
@@ -64,7 +64,7 @@ test('100 kN load flags every card and keeps them in Fits (S1.13)', async ({ pag
   await page.getByTestId('field-load').fill('100')
   await page.getByTestId('field-load').press('Enter')
   await expect(page.locator('[data-testid^="load-"]')).toHaveCount(6)
-  await expect(page.getByTestId('tray-count')).toHaveText('2 fit · 4 near misses')
+  await expect(page.getByTestId('tray-count')).toHaveText('2 fit, 4 near misses')
 })
 
 test('unknown hash goes to #/; styles page renders; reset asks first and restores first run', async ({ page }) => {

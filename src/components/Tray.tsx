@@ -21,7 +21,8 @@ interface Props {
   smallest: Change | null
   onTry: (id: string) => void
   onCompare: (id: string) => void
-  onGripDown: (id: string, e: RPointerEvent<HTMLButtonElement>) => void
+  onDragStart: (id: string, e: RPointerEvent<HTMLElement>) => void
+  wasDrag: () => boolean
   onPreview: (id: string | null) => void
   onUseShaft: (n: number) => void
   onApplyChange: (c: Change) => void
@@ -51,7 +52,8 @@ export function Tray(p: Props) {
       dragging={p.dragging === r.bearing.id}
       onTry={() => p.onTry(r.bearing.id)}
       onCompare={() => p.onCompare(r.bearing.id)}
-      onGripDown={(e) => p.onGripDown(r.bearing.id, e)}
+      onDragStart={(e) => p.onDragStart(r.bearing.id, e)}
+      wasDrag={p.wasDrag}
       onPreview={(on) => p.onPreview(on ? r.bearing.id : null)}
     />
   )
@@ -104,7 +106,9 @@ export function Tray(p: Props) {
       {standard && (
         <>
           <section className="tray-group" data-testid="group-fits" aria-label="Fits">
-            <h3 className="t-sub">Fits · {p.list.fits.length}</h3>
+            <h3 className="t-sub">
+              Fits <span className="group-count">{p.list.fits.length}</span>
+            </h3>
             {p.list.fits.length === 0 && (
               <div className="tray-empty">
                 <p className="t-body">Nothing fits yet.</p>
@@ -127,7 +131,9 @@ export function Tray(p: Props) {
             )}
           </section>
           <section className="tray-group" data-testid="group-near" aria-label="Near misses">
-            <h3 className="t-sub">Near misses · {p.list.near.length}</h3>
+            <h3 className="t-sub">
+              Near misses <span className="group-count">{p.list.near.length}</span>
+            </h3>
             {p.list.near.map(card)}
           </section>
         </>

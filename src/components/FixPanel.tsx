@@ -14,7 +14,11 @@ export function FixPanel({ t, onApply, onClose }: { t: TryResult; onApply: () =>
       <div className="fix-head">
         <h3 className="t-sub fix-title">
           <WarningAlt size={16} aria-hidden="true" />
-          {t.bearing.id}: {t.reasons.join(' · ')}
+          <span className="reason-lines">
+            {t.reasons.map((r, i) => (
+              <span key={r}>{i === 0 ? `${t.bearing.id}: ${r}` : r}</span>
+            ))}
+          </span>
         </h3>
         <Tooltip text="Close">
           <button type="button" className="btn btn-ghost btn-icon btn-sm" aria-label="Close fix panel" data-testid="fix-close" onClick={onClose}>

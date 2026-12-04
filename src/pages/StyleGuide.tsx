@@ -14,18 +14,18 @@ const cssVar = (name: string) => 'var(--' + name + ')'
 const noop = () => {}
 
 const TYPE: [string, string, string][] = [
-  ['type-title', 't-title', 'Plex Sans 600 · 28 / 36'],
-  ['type-heading', 't-heading', 'Plex Sans 600 · 20 / 28'],
-  ['type-subheading', 't-sub', 'Plex Sans 600 · 16 / 24'],
-  ['type-body', 't-body', 'Plex Sans 400 · 14 / 20'],
-  ['type-label', 't-label', 'Plex Sans 500 · 14 / 20'],
-  ['type-small', 't-small', 'Plex Sans 400 / 500 · 13 / 18'],
-  ['type-caption', 't-caption', 'Plex Sans 500 · 12 / 16'],
-  ['type-num-lg', 't-num-lg', 'Plex Mono 500 · 20 / 28'],
-  ['type-num-md', 't-num-md', 'Plex Mono 500 · 16 / 24'],
-  ['type-num', 't-num', 'Plex Mono 500 · 14 / 20'],
-  ['type-num-sm', 't-num-sm', 'Plex Mono 500 · 13 / 18'],
-  ['type-num-xs', 't-num-xs', 'Plex Mono 500 · 12 / 16'],
+  ['type-title', 't-title', 'Plex Sans 600, 28 / 36'],
+  ['type-heading', 't-heading', 'Plex Sans 600, 20 / 28'],
+  ['type-subheading', 't-sub', 'Plex Sans 600, 16 / 24'],
+  ['type-body', 't-body', 'Plex Sans 400, 14 / 20'],
+  ['type-label', 't-label', 'Plex Sans 500, 14 / 20'],
+  ['type-small', 't-small', 'Plex Sans 400 / 500, 13 / 18'],
+  ['type-caption', 't-caption', 'Plex Sans 500, 12 / 16'],
+  ['type-num-lg', 't-num-lg', 'Plex Mono 500, 20 / 28'],
+  ['type-num-md', 't-num-md', 'Plex Mono 500, 16 / 24'],
+  ['type-num', 't-num', 'Plex Mono 500, 14 / 20'],
+  ['type-num-sm', 't-num-sm', 'Plex Mono 500, 13 / 18'],
+  ['type-num-xs', 't-num-xs', 'Plex Mono 500, 12 / 16'],
 ]
 const STATES = ['default', 'hover', 'focus', 'pressed', 'disabled'] as const
 const VARIANTS: ButtonVariant[] = ['primary', 'secondary', 'tonal', 'ghost']
@@ -48,7 +48,6 @@ export function StyleGuide() {
       compareFull={false}
       onTry={noop}
       onCompare={noop}
-      onGripDown={noop}
       {...extra}
     />
   )
@@ -83,7 +82,7 @@ export function StyleGuide() {
               <span>
                 <span className="t-small">{m.name}</span>
                 <br />
-                <span className="t-num-xs muted">{m.color} · data</span>
+                <span className="t-num-xs muted">{m.color} (catalog data)</span>
               </span>
             </div>
           ))}

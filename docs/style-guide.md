@@ -102,7 +102,7 @@ Fonts are self-hosted with `@fontsource/ibm-plex-sans` and `@fontsource/ibm-plex
 |---|---|---|---|
 | `--type-title` | Plex Sans 600 | 28 / 36 | Page title (one per page: "Bearing Fit Explorer", "Compare", "Styles") |
 | `--type-heading` | Plex Sans 600 | 20 / 28 | Panel headings: "Bearings", "Weights", "Fits vs. bore" |
-| `--type-subheading` | Plex Sans 600 | 16 / 24 | Tray group headers ("Fits · 2"), fix-panel title |
+| `--type-subheading` | Plex Sans 600 | 16 / 24 | Tray group headers ("Fits 2", count in muted Mono), fix-panel title |
 | `--type-body` | Plex Sans 400 | 14 / 20 | Default text; field labels |
 | `--type-label` | Plex Sans 500 | 14 / 20 | Button labels, segmented labels, select values |
 | `--type-small` | Plex Sans 400 / 500 | 13 / 18 | Mounting note, reason line, helper and error text, card meta |
@@ -203,7 +203,7 @@ Decided by the team (see the decision log). Carbon was designed alongside IBM Pl
 | Ruler | Ruler | Prefix in the Shaft and Width fields |
 | Close | X | Remove from Compare, dismiss fix panel |
 | Launch | (new) | "View catalog page" (opens a new tab) |
-| Draggable | (new) | Grip on each card (signals drag onto drawing, R4) |
+| Draggable | (new) | On the drag ghost while a card is dragged onto the drawing (R4). Cards have no grip since D13. |
 | ChartStepper | (new) | "Fits vs. bore" chart heading |
 | Compare | (new) | Compare button and top-bar link |
 | Add | (new) | Number field stepper + |
@@ -253,18 +253,19 @@ Track `bg-sunken`, 2 px inner padding, `radius-sm`. Segments are 28 px tall and 
 
 ### 8.6 Bearing card (tray)
 - Surface, 1 px `border-subtle`, `radius-md`, padding 12, gap 8.
-- **Row 1:** Draggable grip; ID in `--type-num-md` ("6001"); Type pill; Information (icon button) and Copy (icon button).
+- **Whole card is clickable (D13):** clicking anywhere on a card that isn't one of its buttons or links chooses that bearing (same as Try); cursor pointer. A press that moves 5 px or more becomes a drag onto the drawing instead (R4, kept without a visible grip). Clicking the chosen card again does nothing.
+- **Row 1:** ID in `--type-num-md` ("6001"); Type pill; Information (icon button) and Copy (icon button).
 - **Row 2:** dimensions as "12 × 28 × 8 mm" (`--type-num-sm`, muted), then "5.6 kN" (tooltip "Load rating") and "20.5 g (est.)" or "37.0 g".
 - **Row 3, only when shown:** a reason line or a load line.
-- **Information tooltip** (hover or focus): the mounting note "Bore housing to 28 mm · light press fit" (B3, I3); after Try, the shoulder check; and "NSK sells through distributors such as RS and McMaster-Carr."
-- **Row 4:** Try (secondary) · View catalog page (ghost + Launch) · Add to compare (tonal icon-only Compare button; tooltip "Add to compare" / "Remove from compare").
+- **Information tooltip** (hover or focus): the mounting note "Bore housing to 28 mm for a light press fit" (B3, I3); after Try, the shoulder check; and "NSK sells through distributors such as RS and McMaster-Carr."
+- **Row 4:** Try (secondary), View catalog page (ghost + Launch), Add to compare (tonal icon-only Compare button; tooltip "Add to compare" / "Remove from compare").
 - v1.2 (copy reduction, team request): the mounting note, shoulder check and buying note moved from visible rows into the Information tooltip; "Load rating" moved into a tooltip.
 
 | State | Treatment |
 |---|---|
 | Hover | border-strong; after 150 ms the bearing is previewed in the drawing (D11, §9) |
 | Tried / selected | 2 px primary border |
-| Newly unlocked | 2 px fit border + "New" pill (cleared on the next change to the drawing) |
+| Newly unlocked | 2 px fit border + "New" pill with tooltip "Fits since your last change". Cleared on the next change to the drawing or when a bearing is chosen; not restored after a reload (v1.5). |
 | Dragging | `--shadow-drag`, opacity 0.9, cursor grabbing |
 | Near miss | bg-sunken, ID in text-muted, thumbnail at opacity 0.5. The reason line stays full contrast in conflict-strong with WarningAlt (WCAG: informative text is never faded). |
 
@@ -280,6 +281,14 @@ Track `bg-sunken`, 2 px inner padding, `radius-sm`. Segments are 28 px tall and 
 - Line: "Fix: bore at least 32 mm".
 - Effect rows in Mono: Housing 36.4 g → 31.3 g; Assembly → 121.6 g; Bearings that fit 2 → 4; Outside diameter stays 50 mm (or "grows to 52 mm").
 - Actions: **Apply fix** (primary) and Close (ghost icon). (R6)
+- Several reasons are stacked, one per line: "6301: Outer diameter 9 mm too big", then "Width 2 mm too wide".
+
+### 8.8b Load panel (D14; appears in the drawing area when the chosen bearing's rating is below the load)
+- Same surface as the fix panel. Title: "6001: rated 5.6 kN, below your 8 kN load".
+- Line: "A bigger bearing carries more. These are rated for 8 kN:"
+- Up to 3 rows (`src/lib/loadFix.ts`; ones that fit now first, then the smallest space change): ID (Mono), rating, "Fits now" / "Needs bore 32 mm" / "Needs bore 37 mm, width 12 mm", and **Use** (secondary, small), which sets that space and chooses the bearing.
+- None rated high enough: "No 12 mm bearing is rated for 100 kN. Lower the load or use a bigger shaft."
+- Close (ghost icon); it comes back when the drawing, the bearing or the load changes.
 
 ### 8.9 Weights panel
 - Rows: Shaft, Housing, Bearing, then a 1 px divider and **Assembly** (`--type-num-lg`).
@@ -295,7 +304,8 @@ Track `bg-sunken`, 2 px inner padding, `radius-sm`. Segments are 28 px tall and 
 - Has a text alternative: "At 28 mm, 2 fit. Next step: 32 mm, 4 fit." (WCAG 1.1.1)
 
 ### 8.11 Tooltip
-Background `--color-text`, text white, `--type-caption`, padding 4 8, `radius-sm`, `--shadow-raised`, max width 240 px. Shows on hover and on focus.
+Background `--color-text`, text white, `--type-caption`, padding 4 8, `radius-sm`, `--shadow-raised`, max width 240 px. Shows on hover and on keyboard focus; Esc hides it.
+- **Always readable (v1.5):** rendered in a top layer (a portal on `body`, `position: fixed`, `--z-tooltip`), placed from the control's position, so no scrolling tray, card or panel can clip or cover it. It opens on its preferred side (above, or below in the toolbar), flips when there's no room and stays 8 px inside the window. e2e/tooltips.spec.ts hovers every tooltip on every screen to check this.
 
 ### 8.12 Banner (inline, never a toast)
 Info: primary-light background with Information icon and text. Warning: conflict-light background with WarningAlt and conflict-strong text. One line.
@@ -334,11 +344,11 @@ Info: primary-light background with Information icon and text. Warning: conflict
 ## 10. Empty, error and edge states (copy kept to one line)
 | Situation | Where | Copy | Actions |
 |---|---|---|---|
-| Shaft not a standard bore (for example 11, 12.5) | Tray | "No bearing has an 11 mm bore." Help tooltip: "Bearing bores come in set sizes. Step the shaft down where the bearing sits." | Secondary chips: "Use 10 mm" · "Use 12 mm" |
+| Shaft not a standard bore (for example 11, 12.5) | Tray | "No bearing has an 11 mm bore." Help tooltip: "Bearing bores come in set sizes. Step the shaft down where the bearing sits." | Secondary chips: "Use 10 mm" and "Use 12 mm" |
 | Shaft outside 10 to 30 mm | Tray | "We cover 10 to 30 mm shafts." | Chip to the nearest size |
 | Nothing fits at this bore and width | Tray (Fits group) | "Nothing fits yet." | Chip: "Set bore to 26 mm" (the smallest change that makes one fit) |
-| Load higher than a bearing's rating | Card row 3 | "Rating below your load" (WarningAlt) | none (advisory; never moves the card out of Fits) |
-| Shoulder data present (15 to 30 mm bearings) | Card Information tooltip, after Try | "Shaft shoulder ≥ 17 mm · Housing shoulder ≤ 26 mm · Corner radius ≤ 0.3 mm", with Help tooltip on "shoulder" | none (B2) |
+| Load higher than a bearing's rating | Card row 3 | "Rated 5.6 kN, below your 8 kN load" (WarningAlt) | Choose it: the load panel lists stronger bearings and the space each needs (§8.8b). The card never moves out of Fits. |
+| Shoulder data present (15 to 30 mm bearings) | Card Information tooltip, after Try | "Shaft shoulder ≥ 17 mm, housing shoulder ≤ 26 mm, corner radius ≤ 0.3 mm", with Help tooltip on "shoulder" | none (B2) |
 | Shoulder data missing (original 12) | Card Information tooltip, after Try | "Shoulder sizes: see catalog page" | none |
 | Saved state unreadable | Top banner (info) | "Couldn't restore your last session. Started fresh." | Close |
 | Compare full (3) | Tonal button disabled + tooltip | "Compare holds 3. Remove one first." | none |
@@ -347,7 +357,8 @@ Info: primary-light background with Information icon and text. Warning: conflict
 - **Units:** number, space, unit: "28 mm", "110.2 g", "5.6 kN". Dimensions are written d × D × B with "×" (U+00D7): "12 × 28 × 8 mm".
 - **Precision:** weights to 1 decimal; dimensions as whole mm unless the catalog value has a .5; load rating to 1 or 2 decimals as listed.
 - **Deltas:** "+20.5 g", "−5.1 g" (true minus U+2212), or "no change".
-- **Reasons:** "[Dimension] [n] mm too [big | wide]". The dimension names are "Outer diameter" and "Width". Several reasons are joined with " · ", for example "Outer diameter 9 mm too big · Width 2 mm too wide". (R3 exact wording)
+- **Reasons:** "[Dimension] [n] mm too [big | wide]". The dimension names are "Outer diameter" and "Width". Several reasons are shown one per line (separate pills on the drawing), never joined with a separator. (R3 exact wording)
+- **No dots as separators (v1.5, team request):** no middle dot "·" or bullet "•" anywhere in the UI. Use a comma, a line break, layout spacing or words instead: "2 fit, 4 near misses", "Fits 2", "2 fit at 28 mm".
 - **Verbs on buttons:** Try, Apply fix, View catalog page, Add to compare, Reset, Use 10 mm.
 - **Terms:** Bore, Width, Outside diameter, Load rating, Shoulder, Press fit. Each has a Help tooltip whose text comes from glossary.md, one sentence each. (I1: beginners don't know the terms)
 - **Disclaimer** (tray footer and Compare page): "Size check only. Confirm load, speed and fits in the NSK catalog." (I3: fit is the first screening step)
@@ -357,6 +368,7 @@ Info: primary-light background with Information icon and text. Warning: conflict
 - Clear color `--color-bg-app` (read from CSS at runtime). Shaft and housing use the material swatch colors. Metals (steel, stainless, aluminum, titanium, brass) use metalness 0.6 and roughness 0.4; plastics (acetal, nylon, PLA) use metalness 0 and roughness 0.7.
 - Bearing rings: stainless steel from the catalog data, whether or not the bearing fits (D12; Drawing settings can switch to a status tint or full status color). The overlap with the housing is a **solid** conflict-amber volume with plain conflict cut faces, drawn with a polygon offset so it never flickers against the faces it shares with the outer ring and the housing bore. While the mouse is on it, it glows softly toward `--color-conflict-light` (emissive 0.1–0.5) over `--dur-pulse`; steady 0.3 with reduced motion. Other cut faces use the section hatch in `--color-line`.
 - The axis widget is monochrome: `--color-line-strong` lines with X, Y and Z text labels. CAD's usual red/green/blue would add three colors outside the palette. (TD default; we can revisit in Step 3)
+- Zoom (v1.5): our own wheel handler instead of OrbitControls' (which moves a fixed 5% per wheel event whatever the scroll amount, and only toward the center). Zoom is proportional to the scroll amount, trackpad pinch works, it zooms toward the point under the cursor, and the distance is limited to 0.6× to 8× the scene size.
 - Preset buttons: Iso, Front, Right, Top as a segmented control; Bottom, Back and Left in an overflow (R5). Camera moves take `--dur-camera`.
 
 ## 13. Accessibility rules (WCAG 2.2 AA)
@@ -372,6 +384,7 @@ Every color token with its name and hex; the 9 material swatches labeled "data";
 ## 16. Drawing settings panel (D9)
 A small, out-of-the-way panel for adjusting how the 2D and 3D drawings look. It's reached only from the Settings icon in the top bar.
 - **Settings icon state (v1.3):** while the panel is open, the top-bar Settings button is pressed (`aria-pressed`, tonal: primary-light fill, primary border and text) and shows the label "Editing drawing", so it's clear the left column is in drawing-edit mode. Its tooltip says what a click does (§7). Toolbar and top-bar tooltips open downward so the top bar never clips them.
+- **One view at a time (v1.5):** a segmented control at the top, "2D drawing" / "3D view" (`ds-view-2d`, `ds-view-3d`), shows only that view's settings. It is the same setting as the toolbar's 2D/3D toggle, so it switches the drawing too (caption "Switches the view too").
 - **Layout:** while open, the panel **replaces the tray column** (same 384 px, same position). The drawing, weights and chart stay fully visible on the left, so every change shows while you move the control. No modal and no scrim. Close it with the Close icon or Esc; the tray comes back.
 - **What can change** (one table, `src/styles/display.ts`: key, default, min, max, step; defaults = this guide):
 
@@ -398,6 +411,7 @@ A small, out-of-the-way panel for adjusting how the 2D and 3D drawings look. It'
 - **Tests:** every default equals this table; every value is clamped to its range; a corrupt saved value falls back to the default.
 
 ## 15. Change log
+- v1.5 (Dec 4): D13 click a card to choose it (drag kept, no grip); D14 load panel (§8.8b) and the card load line with numbers; no middle dots anywhere (§11); tooltips in a top layer (§8.11); Drawing settings show one view at a time (§16); 3D wheel zoom (§12); "New" clears when a bearing is chosen (§8.6).
 - v1.4 (Dec 4): D12 3D overlap: steel rings by default, solid amber overlap without flicker, hover pulse (`--dur-pulse` 1200 ms, §6); "Conflict volume opacity" setting removed (§2.9, §12, §16).
 - v1.3 (Dec 4): D11 hover preview (dashed ghost, §8.6, §9); Settings button pressed state "Editing drawing" and explicit tooltips (§7, §16).
 - v1.2 (Dec 4): copy reduction (team request): card notes (mounting, shoulder, where to buy) behind an Information tooltip; "Load rating" label into a tooltip; Add to compare is an icon-only Compare button on cards; weights rows show no delta when unchanged.

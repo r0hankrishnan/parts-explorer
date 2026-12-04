@@ -219,7 +219,11 @@ export function Drawing2D(p: Drawing2DProps) {
       )}
       {t && !ok && (
         <div className="drawing-pill" aria-hidden="true">
-          <Pill kind="conflict">{reasons.join(' · ')}</Pill>
+          {reasons.map((r) => (
+            <Pill key={r} kind="conflict">
+              {r}
+            </Pill>
+          ))}
         </div>
       )}
     </div>

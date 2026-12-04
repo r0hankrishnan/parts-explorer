@@ -4,6 +4,8 @@ import { CameraPresets } from '../components/CameraPresets'
 import { DrawingSettings } from '../components/DrawingSettings'
 import { Banner } from '../components/Banner'
 import { FixPanel } from '../components/FixPanel'
+import { LoadPanel } from '../components/LoadPanel'
+import { strongerOptions } from '../lib/loadFix'
 import { FitsChart } from '../components/FitsChart'
 import { Help } from '../components/Help'
 import { NumberField } from '../components/NumberField'
@@ -21,6 +23,7 @@ import { listFor, smallestChangeToFit, type Change } from '../lib/fit'
 import { WIDTH_MAX, WIDTH_MIN } from '../lib/housing'
 import { shaftStatus } from '../lib/shaft'
 import { tryBearing } from '../lib/tryBearing'
+import { Draggable } from '../ui/icons'
 import { MAX_COMPARE, newIds, weightsOf, type Action, type State } from '../state/store'
 
 export const SHAFT_MIN = 1
@@ -126,7 +129,7 @@ export function Workspace({ s, dispatch, settingsOpen, onCloseSettings }: Props)
             <div className="hint t-small" data-testid="hint">
               <span><b>1</b>Set shaft</span>
               <span><b>2</b>Drag the housing wall</span>
-              <span><b>3</b>Try a bearing</span>
+              <span><b>3</b>Click a bearing to try it</span>
             </div>
           )}
           <div className="drawing-area" ref={dropRef}>
@@ -178,6 +181,21 @@ export function Workspace({ s, dispatch, settingsOpen, onCloseSettings }: Props)
               onClose={() => setDismissed(fixKey)}
             />
           )}
+          {tried && s.load !== null && tried.Cr < s.load && !preview && dismissed !== `load|${fixKey}|${s.load}` && (
+            <LoadPanel
+              bearing={tried}
+              load={s.load}
+              shaft={s.shaft}
+              bore={s.bore}
+              width={s.width}
+              options={strongerOptions(space, s.load)}
+              onUse={(o) => {
+                applyChange({ bore: o.bore, width: o.width })
+                dispatch({ type: 'try', id: o.bearing.id })
+              }}
+              onClose={() => setDismissed(`load|${fixKey}|${s.load}`)}
+            />
+          )}
           {result && result.fits && (
             <p className="sr-only" aria-live="polite">
               {result.bearing.id} fits
@@ -185,7 +203,7 @@ export function Workspace({ s, dispatch, settingsOpen, onCloseSettings }: Props)
           )}
         </section>
         {settingsOpen ? (
-          <DrawingSettings onClose={onCloseSettings} />
+          <DrawingSettings onClose={onCloseSettings} view={s.view} onView={(view) => dispatch({ type: 'view', view })} />
         ) : (
         <Tray
           list={list}
@@ -200,10 +218,11 @@ export function Workspace({ s, dispatch, settingsOpen, onCloseSettings }: Props)
           smallest={status.kind === 'standard' ? smallestChangeToFit(space) : null}
           onTry={(id) => dispatch({ type: 'try', id })}
           onCompare={(id) => dispatch({ type: 'compare', id })}
-          onGripDown={(id, e) => {
+          onDragStart={(id, e) => {
             onPreview(null)
             cardDrag.start(id, e)
           }}
+          wasDrag={cardDrag.wasDrag}
           onPreview={onPreview}
           onUseShaft={(n) => dispatch({ type: 'shaft', shaft: n })}
           onApplyChange={applyChange}
@@ -220,7 +239,10 @@ export function Workspace({ s, dispatch, settingsOpen, onCloseSettings }: Props)
       </div>
       {ghost && cardDrag.drag && (
         <div className="drag-ghost" style={{ left: cardDrag.drag.x + 12, top: cardDrag.drag.y + 12 }} aria-hidden="true">
-          <span className="t-num-md">{ghost.id}</span>
+          <span className="drag-ghost-id t-num-md">
+            <Draggable size={16} aria-hidden="true" />
+            {ghost.id}
+          </span>
           <span className="t-num-sm muted">{dims(ghost)}</span>
         </div>
       )}

@@ -16,7 +16,7 @@ describe('Styles page (R2)', () => {
   })
   it('shows the 9 material swatches labeled data', () => {
     for (const m of MATERIALS) expect(html).toContain(m.name)
-    expect(html.match(/· data/g)).toHaveLength(9)
+    expect(html.match(/\(catalog data\)/g)).toHaveLength(9)
   })
   it('shows all 4 button variants, 4 pills, a number field (normal and invalid), a select and a segmented control', () => {
     for (const v of ['btn-primary', 'btn-secondary', 'btn-tonal', 'btn-ghost', 'pill-fits', 'pill-conflict', 'pill-new', 'pill-type', 'is-invalid', '<select', 'role="radiogroup"']) expect(html).toContain(v)

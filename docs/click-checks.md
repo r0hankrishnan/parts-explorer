@@ -116,3 +116,14 @@ On http://localhost:5173/?debug with the 12 / 28 / 10 example, Try 6301 and swit
 3. Move the mouse onto the amber region: it glows brighter and dimmer about once a second; move off and it stops.
 4. With reduced motion on (macOS: Accessibility › Display › Reduce motion), hovering shows a steady glow instead.
 5. Try 6001 (fits): steel rings, no amber anywhere. Drawing settings › Bearing rings › Status color brings back teal/amber rings.
+
+## Follow-up: click to choose, load panel, tooltips, settings, zoom (D13, D14, style guide v1.5)
+On http://localhost:5173/?debug with the 12 / 28 / 10 example:
+1. Click anywhere on the 6201 card (not a button): it's chosen (blue border, amber in the drawing). Its ⓘ, copy, link and Compare buttons don't choose it.
+2. Press on a card and drag onto the drawing: the ghost (with the drag icon) appears and dropping tries it; Esc cancels.
+3. No "·" anywhere: tray "2 fit, 4 near misses", "Fits 2", chart "2 fit at 28 mm"; 6301 shows its two reasons on separate lines.
+4. Hover the ? next to "Bearings": the tooltip is fully readable above everything. Hover tooltips in the tray while it's scrolled: none is clipped.
+5. Load 8 kN, click 6001: "Rated 5.6 kN, below your 8 kN load" on the card and a load panel listing 7201AW (Needs bore 32 mm), 6301 and 7301AW (Needs bore 37 mm, width 12 mm). Click Use on 7201AW: bore goes to 32 and 7201AW is chosen; the panel goes away.
+6. Drag the housing wall to 34: the newly fitting cards get a green border and "New" (tooltip "Fits since your last change"); click a card and the green marks clear; reload and none come back.
+7. Open Drawing settings: only 2D settings show; click "3D view" in the panel: the drawing switches to 3D and only 3D settings show.
+8. In 3D, scroll the mouse wheel or pinch on the trackpad: zoom is smooth and goes toward the cursor; it stops before going inside the shaft or too far out.

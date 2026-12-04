@@ -1,9 +1,9 @@
-// Bearing card (style guide §8.6): grip, ID, type, notes (Information tooltip), copy; dims, load rating, mass; reason/load; actions.
+// Bearing card (style guide §8.6): click to choose (D13), ID, type, notes (Information tooltip), copy; dims, load rating, mass; reason/load; actions.
 import { useRef, useState, type PointerEvent as RPointerEvent } from 'react'
 import { shortType, type Bearing } from '../lib/catalog'
 import { dims, grams, num } from '../lib/format'
 import { bearingMass } from '../lib/weight'
-import { Compare as CompareIcon, Copy, Draggable, Information, Launch, WarningAlt } from '../ui/icons'
+import { Compare as CompareIcon, Copy, Information, Launch, WarningAlt } from '../ui/icons'
 import { GLOSSARY } from '../content/glossary'
 import { shoulderLine } from '../content/copy'
 import { Button } from './Button'
@@ -22,10 +22,15 @@ export interface CardProps {
   dragging?: boolean
   onTry: () => void
   onCompare: () => void
-  onGripDown: (e: RPointerEvent<HTMLButtonElement>) => void
+  /** Press on the card body: may become a drag onto the drawing (R4). */
+  onDragStart?: (e: RPointerEvent<HTMLElement>) => void
+  /** True if the last press became a drag (then the click doesn't choose). */
+  wasDrag?: () => boolean
   /** Hover (mouse) or focus on Try: preview the bearing in the drawing (D11). */
   onPreview?: (on: boolean) => void
 }
+
+const onControl = (t: EventTarget) => t instanceof Element && !!t.closest('button, a, input, select')
 
 export function BearingCard(p: CardProps) {
   const b = p.bearing
@@ -52,21 +57,28 @@ export function BearingCard(p: CardProps) {
       aria-label={`${b.id}, ${p.fits ? 'fits' : "doesn't fit"}`}
       onPointerEnter={(e) => e.pointerType === 'mouse' && p.onPreview?.(true)}
       onPointerLeave={(e) => e.pointerType === 'mouse' && p.onPreview?.(false)}
+      onPointerDown={(e) => !onControl(e.target) && p.onDragStart?.(e)}
+      onClick={(e) => {
+        // Clicking anywhere on the card chooses it (D13); its own buttons and links keep their meaning.
+        if (onControl(e.target) || p.wasDrag?.() || p.tried) return
+        p.onTry()
+      }}
     >
       <div className="card-row card-head">
-        <Tooltip text="Drag onto the drawing to try it">
-          <button type="button" className="grip" data-testid={`grip-${b.id}`} aria-label={`Drag ${b.id} onto the drawing`} onPointerDown={p.onGripDown}>
-            <Draggable size={16} aria-hidden="true" />
-          </button>
-        </Tooltip>
         <span className="card-id t-num-md">{b.id}</span>
         <Pill kind="type">{shortType(b.type)}</Pill>
-        {p.isNew && <Pill kind="new" testid={`new-${b.id}`} />}
+        {p.isNew && (
+          <Tooltip text="Fits since your last change">
+            <span tabIndex={0} className="tip-focus">
+              <Pill kind="new" testid={`new-${b.id}`} />
+            </span>
+          </Tooltip>
+        )}
         <span className="card-head-end">
           <Tooltip
             text={
               <>
-                <span className="tip-line">Bore housing to {num(b.D)} mm · light press fit</span>
+                <span className="tip-line">Bore housing to {num(b.D)} mm for a light press fit</span>
                 {p.tried && (
                   <span className="tip-line" data-testid={`shoulder-${b.id}`}>
                     {shoulder ?? 'Shoulder sizes: see catalog page'}
@@ -108,13 +120,17 @@ export function BearingCard(p: CardProps) {
       {!p.fits && p.reasons.length > 0 && (
         <p className="card-reason t-small-m" data-testid={`reason-${b.id}`}>
           <WarningAlt size={16} aria-hidden="true" />
-          {p.reasons.join(' · ')}
+          <span className="reason-lines">
+            {p.reasons.map((r) => (
+              <span key={r}>{r}</span>
+            ))}
+          </span>
         </p>
       )}
       {low && (
         <p className="card-reason t-small-m" data-testid={`load-${b.id}`}>
           <WarningAlt size={16} aria-hidden="true" />
-          Rating below your load
+          Rated {b.Cr} kN, below your {num(p.load!)} kN load
         </p>
       )}
       <div className="card-row card-actions">

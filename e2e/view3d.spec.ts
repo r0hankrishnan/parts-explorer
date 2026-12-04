@@ -21,7 +21,7 @@ test('R5 3D loads lazily, presets switch, no console errors', async ({ page }) =
   // Fields stay live in 3D: shaft 10 at bore 28 / width 10 fits 6800, 6900, 6000, 7000AW
   await page.getByTestId('field-shaft').fill('10')
   await page.getByTestId('field-shaft').press('Enter')
-  await expect(page.getByTestId('tray-count')).toHaveText('4 fit · 2 near misses')
+  await expect(page.getByTestId('tray-count')).toHaveText('4 fit, 2 near misses')
   expect(errors).toEqual([])
 })
 
@@ -34,6 +34,13 @@ test('D9 settings replace the tray, persist, reset, and close with Esc', async (
   await expect(page.getByTestId('drawing-settings')).toBeVisible()
   await expect(page.getByTestId('tray-count')).toHaveCount(0)
   await expect(page.getByTestId('drawing-2d')).toBeVisible()
+  // Only the visible view's settings show; the panel's toggle switches the view
+  await expect(page.getByTestId('ds-cutaway')).toHaveCount(0)
+  await page.getByTestId('ds-view-3d').click()
+  await expect(page.getByTestId('drawing-3d-canvas')).toBeVisible()
+  await expect(page.getByTestId('ds-cutaway')).toBeVisible()
+  await expect(page.getByTestId('ds-outlinePx')).toHaveCount(0)
+  await page.getByTestId('ds-view-2d').click()
   await page.getByTestId('ds-lowerHalf').selectOption('section')
   await page.getByTestId('ds-outlinePx').fill('2.5')
   await page.reload()

@@ -70,12 +70,16 @@ export function Compare({ s, dispatch }: { s: State; dispatch: (a: Action) => vo
                   ) : (
                     <p className="card-reason t-small-m">
                       <WarningAlt size={16} aria-hidden="true" />
-                      {reasons.join(' · ')}
+                      <span className="reason-lines">
+                        {reasons.map((r) => (
+                          <span key={r}>{r}</span>
+                        ))}
+                      </span>
                     </p>
                   ))}
                 <p className="card-note t-small">
                   <Information size={16} aria-hidden="true" />
-                  Bore housing to {num(b.D)} mm · light press fit
+                  Bore housing to {num(b.D)} mm for a light press fit
                 </p>
                 <div className="card-row card-actions">
                   <a className="btn btn-primary" data-testid={`cmp-link-${b.id}`} href={b.link} target="_blank" rel="noopener noreferrer">
