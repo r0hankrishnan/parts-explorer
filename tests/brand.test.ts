@@ -9,6 +9,14 @@ describe('app mark (style guide §7.1)', () => {
     const hexes = [...new Set(svg.match(/#[0-9A-Fa-f]{6}/g))]
     expect(hexes).toEqual([COLORS['color-primary']])
   })
+  it('public/favicon.svg is well-formed XML (Firefox shows no icon otherwise; e.g. "--" inside a comment)', () => {
+    const svg = readFileSync('public/favicon.svg', 'utf8')
+    for (const c of svg.match(/<!--([\s\S]*?)-->/g) ?? []) expect(c.slice(4, -3)).not.toContain('--')
+    expect(svg.trim()).toMatch(/^<svg [^>]*xmlns="http:\/\/www\.w3\.org\/2000\/svg"[\s\S]*<\/svg>$/)
+    const opens = (svg.match(/<(g|svg)\b/g) ?? []).length
+    const closes = (svg.match(/<\/(g|svg)>/g) ?? []).length
+    expect(opens).toBe(closes)
+  })
   it('index.html links it as the browser icon (SVG, plus PNG for browsers without SVG icons), relative to the Pages base path', () => {
     const html = readFileSync('index.html', 'utf8')
     expect(html).toContain('<link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />')

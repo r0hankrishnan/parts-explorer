@@ -16,6 +16,7 @@ Large parts of this code were written with Claude Code (Anthropic) from prompts 
 - Preset views (2026-12-04): a manual orbit, pan or zoom deselects the preset; clicking it again returns the camera exactly (orbit momentum cleared). e2e test in view3d.spec.ts.
 - Import robustness (2026-12-04): parser reports unreadable values (src/lib/cad.ts: problems, fileKind, IMPORT_ERRORS, skippedLine, skippedBanner, unreadableError); import popover warnings and the banner-import warning in src/App.tsx; mock CAD files in e2e/fixtures/cad/ with e2e tests for each (e2e/cad.spec.ts), and the new states added to e2e/layout.spec.ts and e2e/a11y.spec.ts.
 - Housing bore field (2026-12-04): "Housing bore Ø" number field in the toolbar (src/pages/Workspace.tsx, field-bore) in step with the bore handle; drawing label "Housing bore Ø 28 mm"; narrower number inputs (src/styles/app.css, NumberField is-wide); e2e test "D17" in e2e/workspace.spec.ts.
+- Favicon fix (2026-12-04): removed an XML comment containing "--" from public/favicon.svg (Firefox refused the file and showed no tab icon); Vitest check in tests/brand.test.ts that the SVG is well-formed.
 
 ### Earlier prototype (before Dec 4)
 The first prototype (replaced during the Dec 4 build) was generated with Claude (Anthropic) from these prompts:
