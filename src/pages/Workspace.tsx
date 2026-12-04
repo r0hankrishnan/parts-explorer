@@ -4,6 +4,7 @@ import { CameraPresets } from '../components/CameraPresets'
 import { DrawingSettings } from '../components/DrawingSettings'
 import { Banner } from '../components/Banner'
 import { FixPanel } from '../components/FixPanel'
+import { FitsChart } from '../components/FitsChart'
 import { Help } from '../components/Help'
 import { NumberField } from '../components/NumberField'
 import { Segmented } from '../components/Segmented'
@@ -107,71 +108,68 @@ export function Workspace({ s, dispatch, settingsOpen, onCloseSettings }: Props)
         </Banner>
       )}
       <div className="workspace">
-        <div className="left-col">
-          <section className="panel drawing-panel" aria-label="Drawing">
-            {s.hint && (
-              <div className="hint t-small" data-testid="hint">
-                <span><b>1</b>Set shaft</span>
-                <span><b>2</b>Drag the housing wall</span>
-                <span><b>3</b>Try a bearing</span>
+        <section className="panel drawing-panel area-draw" aria-label="Drawing">
+          {s.hint && (
+            <div className="hint t-small" data-testid="hint">
+              <span><b>1</b>Set shaft</span>
+              <span><b>2</b>Drag the housing wall</span>
+              <span><b>3</b>Try a bearing</span>
+            </div>
+          )}
+          <div className="drawing-area" ref={dropRef}>
+            <div className="drawing-terms t-caption muted">
+              Bore <Help term="Bore" /> Outside diameter <Help term="Outside diameter" /> Press fit <Help term="Press fit" />
+            </div>
+            {s.view === '2d' ? (
+              <Drawing2D
+                shaft={s.shaft}
+                bore={s.bore}
+                width={s.width}
+                shaftColor={shaftMat.color}
+                housingColor={housingMat.color}
+                tried={tried}
+                showReadout={s.hint}
+                dropActive={!!cardDrag.drag?.over}
+                onBore={(bore) => dispatch({ type: 'bore', bore })}
+                onWidth={(width) => dispatch({ type: 'width', width })}
+                onChangeStart={() => dispatch({ type: 'changeStart' })}
+                onDragEnd={() => dispatch({ type: 'dragEnd' })}
+              />
+            ) : (
+              <div className={`drawing3d${cardDrag.drag?.over ? ' is-drop' : ''}`}>
+                {cardDrag.drag?.over && <div className="drop-3d" data-testid="drop-target" />}
+                <Suspense fallback={<div className="skeleton t-body muted" data-testid="loading-3d">Loading 3D view</div>}>
+                  <Viewer3D
+                    scene={scene}
+                    cam={s.cam}
+                    onUnavailable={() => {
+                      setNo3d(true)
+                      dispatch({ type: 'view', view: '2d' })
+                    }}
+                  />
+                </Suspense>
+                <div className="view3d-note">
+                  <Banner>Drag the housing wall in 2D</Banner>
+                </div>
               </div>
             )}
-            <div className="drawing-area" ref={dropRef}>
-              {s.view === '2d' ? (
-                <Drawing2D
-                  shaft={s.shaft}
-                  bore={s.bore}
-                  width={s.width}
-                  shaftColor={shaftMat.color}
-                  housingColor={housingMat.color}
-                  tried={tried}
-                  showReadout={s.hint}
-                  dropActive={!!cardDrag.drag?.over}
-                  onBore={(bore) => dispatch({ type: 'bore', bore })}
-                  onWidth={(width) => dispatch({ type: 'width', width })}
-                  onChangeStart={() => dispatch({ type: 'changeStart' })}
-                  onDragEnd={() => dispatch({ type: 'dragEnd' })}
-                />
-              ) : (
-                <div className={`drawing3d${cardDrag.drag?.over ? ' is-drop' : ''}`}>
-                  {cardDrag.drag?.over && <div className="drop-3d" data-testid="drop-target" />}
-                  <Suspense fallback={<div className="skeleton t-body muted" data-testid="loading-3d">Loading 3D view</div>}>
-                    <Viewer3D
-                      scene={scene}
-                      cam={s.cam}
-                      onUnavailable={() => {
-                        setNo3d(true)
-                        dispatch({ type: 'view', view: '2d' })
-                      }}
-                    />
-                  </Suspense>
-                  <div className="view3d-note">
-                    <Banner>Drag the housing wall in 2D</Banner>
-                  </div>
-                </div>
-              )}
-            </div>
-            {result?.fix && dismissed !== fixKey && (
-              <FixPanel
-                t={result}
-                onApply={() => {
-                  dispatch({ type: 'applyFix' })
-                  setDismissed(null)
-                }}
-                onClose={() => setDismissed(fixKey)}
-              />
-            )}
-            {result && result.fits && (
-              <p className="sr-only" aria-live="polite">
-                {result.bearing.id} fits
-              </p>
-            )}
-          </section>
-          <div className="below">
-            <WeightsPanel w={weights} ref0={s.ref} shaft={s.shaft} hasBearing={!!tried} />
-            <section className="panel" aria-label="Fits vs. bore" data-testid="chart-slot" />
           </div>
-        </div>
+          {result?.fix && dismissed !== fixKey && (
+            <FixPanel
+              t={result}
+              onApply={() => {
+                dispatch({ type: 'applyFix' })
+                setDismissed(null)
+              }}
+              onClose={() => setDismissed(fixKey)}
+            />
+          )}
+          {result && result.fits && (
+            <p className="sr-only" aria-live="polite">
+              {result.bearing.id} fits
+            </p>
+          )}
+        </section>
         {settingsOpen ? (
           <DrawingSettings onClose={onCloseSettings} />
         ) : (
@@ -193,6 +191,14 @@ export function Workspace({ s, dispatch, settingsOpen, onCloseSettings }: Props)
           onApplyChange={applyChange}
         />
         )}
+        <div className="below area-below">
+          <WeightsPanel w={weights} ref0={s.ref} shaft={s.shaft} hasBearing={!!tried} />
+          {status.kind === 'standard' ? (
+            <FitsChart shaft={s.shaft} width={s.width} bore={s.bore} onBore={(bore) => applyChange({ bore })} />
+          ) : (
+            <span />
+          )}
+        </div>
       </div>
       {ghost && cardDrag.drag && (
         <div className="drag-ghost" style={{ left: cardDrag.drag.x + 12, top: cardDrag.drag.y + 12 }} aria-hidden="true">

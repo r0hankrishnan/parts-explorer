@@ -96,11 +96,11 @@ export default function App() {
       )}
       <main>
         {route === 'workspace' && <Workspace s={state} dispatch={dispatch} settingsOpen={settingsOpen} onCloseSettings={closeSettings} />}
-        {route === 'compare' && <Compare />}
+        {route === 'compare' && <Compare s={state} dispatch={dispatch} />}
         {route === 'styles' && <StyleGuide />}
       </main>
       <footer className="footer">
-        <span>Size check only. Confirm load, speed and fits in the NSK catalog.</span>
+        <span>{route === 'styles' ? 'Size check only. Confirm load, speed and fits in the NSK catalog.' : ''}</span>
         <a href="#styles">Styles</a>
       </footer>
       <DebugOverlay />

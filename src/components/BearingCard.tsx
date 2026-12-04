@@ -108,6 +108,7 @@ export function BearingCard(p: CardProps) {
           {b.linkKind === 'series' ? 'View series page' : 'View catalog page'}
           <Launch size={16} aria-hidden="true" />
         </a>
+        <Help term="Buy" />
         {p.compareFull && !p.inCompare ? (
           <Tooltip text="Compare holds 3. Remove one first.">
             <Button variant="tonal" size="sm" testid={`cmp-${b.id}`} aria-disabled="true" onClick={() => {}}>

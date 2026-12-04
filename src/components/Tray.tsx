@@ -3,7 +3,7 @@ import { useEffect, useState, type PointerEvent as RPointerEvent } from 'react'
 import { type List } from '../lib/fit'
 import { type ShaftStatus } from '../lib/shaft'
 import { type Change } from '../lib/fit'
-import { changeLabel, countText } from '../content/copy'
+import { article, changeLabel, countText } from '../content/copy'
 import { BearingCard } from './BearingCard'
 import { Button } from './Button'
 import { Help } from './Help'
@@ -59,7 +59,10 @@ export function Tray(p: Props) {
   return (
     <aside className="panel tray" aria-label="Bearings">
       <div className="tray-head">
-        <h2 className="t-heading">Bearings</h2>
+        <h2 className="t-heading panel-title">
+          Bearings
+          <Help term="Load rating" />
+        </h2>
         {standard && (
           <p className="t-num-sm muted" data-testid="tray-count" aria-hidden="true">
             {text}
@@ -72,7 +75,7 @@ export function Tray(p: Props) {
       {p.status.kind === 'nonStandard' && (
         <div className="tray-empty">
           <p className="t-body">
-            No bearing has an {p.shaft} mm bore.
+            No bearing has {article(p.shaft)} {p.shaft} mm bore.
             <Help text="Bearing bores come in set sizes. Step the shaft down where the bearing sits." />
           </p>
           <div className="chips">

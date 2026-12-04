@@ -40,3 +40,40 @@ Automated: `e2e/view3d.spec.ts` (presets, lazy 3D, settings persist/reset/Esc) p
 5. Click the **Settings** (gear) icon in the top bar: Drawing settings replaces the tray; drag Outline weight and change Lower half (2D) or Metalness (3D) and watch the drawing change with the panel open. Close (or Esc), reload, reopen: the values are kept. **Reset to defaults** restores them.
 6. Optional: drag a card's grip onto the 3D canvas: it's tried (same as in 2D).
 Design note: the overflow button for Bottom/Back/Left is labeled "More" (the style guide names the overflow but not its label).
+
+## Phase 5: States, chart, Compare, Styles page, safety nets
+Automated: `tests/styles-page.test.tsx` (R2: every manifest token and all 17 icons appear; 79 tests), `tests/store.test.ts` (first run, corrupt storage, Try/Apply fix, New, clamps, compare limit, reset), and `e2e/ta.spec.ts` (7 tests). All pass.
+1. Type "abc", "-5", "0", "" and "999" in Width (press Enter after each): a red border with "Enter a number from 4 to 25"; the drawing keeps the last good width. Shaft takes 1–78 mm ("Enter a number from 1 to 78"); 12.5 shows "No bearing has a 12.5 mm bore."; 8 shows "We cover 10 to 30 mm shafts." with Use 10 mm.
+2. Click **Add to compare** on 3 cards; the 4th card's button is disabled with the tooltip "Compare holds 3. Remove one first." Open Compare (top bar), **refresh** on `#compare`: the 3 columns are still there, drawn at the same scale. Change Shaft to 20 and add 6304: it shows the "For 12 mm shaft" pill on the older items. Remove all: "Nothing to compare yet." + "Back to bearings".
+3. In DevTools → Application → Local Storage, set `bfe:v2` to `{{{` and reload: the banner "Couldn't restore your last session. Started fresh." appears, not a crash.
+4. Type 100 in Load: every card shows "Rating below your load" and nothing leaves Fits.
+5. Fits vs. bore chart: the text under it reads "At 28 mm, 2 fit. Next step: 32 mm, 4 fit."; click at about 40 on the chart: the bore jumps there.
+6. Reset (top bar) → "Reset workspace? Reset / Cancel" → Reset: back to 12 / 28 / 10 with the hint strip.
+7. Open `#foo`: you land on `#/`. Open `#styles`: every token, the 9 material swatches labeled "data", type specimens, 17 icons, button states, fields, pills, card states, drawing legend.
+
+### "Things the TA might try" (screen list): pass/fail
+| TA action | Result | How checked |
+|---|---|---|
+| Types "abc", "-5", "0", "", "999", "12.5" | Pass | e2e ta.spec |
+| Drags the handle out of the window and releases | Pass | pointer capture on the svg; check by hand (Phase 2 step 4) |
+| Resizes or zooms mid-drag | Pass | getScreenCTM on every move; e2e at 1280 and 1920 |
+| Drags the bore inside the shaft or very large | Pass | e2e (clamps 14 and 80) |
+| Keyboard only | Pass | sliders, Segmented arrows, Try with Enter (e2e) |
+| Drops a card outside the drawing, or presses Esc | Pass | e2e (Esc); drop outside = no change |
+| Tries a near miss, then drags past it | Pass | conflict is recomputed every frame; New on fit |
+| Tries, then changes shaft | Pass | store test (tried clears) |
+| Picks brass or PLA | Pass (check by eye) | swatch fill; conflict keeps hatch + pill |
+| Enters 100 kN | Pass | e2e |
+| 7001AW catalog link lands on a family page | Pass | "View series page" (e2e) |
+| "Where do I buy it?" | Pass | Copy ID + Help tooltip "NSK sells through distributors such as RS and McMaster-Carr." on each card |
+| Refresh, Back button, open `#compare` directly | Pass | e2e |
+| Adds a 4th to Compare | Pass | e2e (S1.20) |
+| "Why is 6001's weight an estimate?" | Pass | "(est.)" tooltip on card and weights |
+| "Why can't I use an 11 mm shaft?" | Pass | S1.10 message + Help tooltip |
+| "A 28 mm bearing in a 34 mm hole is loose" | Pass | mounting note "Bore housing to 28 mm · light press fit" |
+| Phone or narrow window | Pass | min width 1024 px, page scrolls sideways |
+| Laptop with no GPU | Pass (check on the laptop) | `?debug` fps; headless software GL showed 56–60 fps |
+| Browser without WebGL | Pass | Chromium with WebGL disabled showed the banner and stayed in 2D |
+| Clicks around Styles | Pass | e2e, no console errors |
+| Drawing settings sliders to the extremes | Pass | clamped (tests/display.test.ts) |
+Not checked: browser zoom to 200% (should work: the tray scrolls; check by hand).

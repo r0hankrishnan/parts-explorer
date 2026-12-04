@@ -8,7 +8,7 @@ export function Help({ term, text }: { term?: Term; text?: string }) {
   const key = term ?? 'info'
   return (
     <Tooltip text={body}>
-      <button type="button" className="help-btn" data-testid={`help-${key}`} aria-label={term ? `What is ${term.toLowerCase()}?` : 'More information'}>
+      <button type="button" className="help-btn" data-testid={`help-${key}`} aria-label={term === 'Buy' ? 'Where to buy' : term ? `What is ${term.toLowerCase()}?` : 'More information'}>
         <HelpIcon size={16} aria-hidden="true" />
       </button>
     </Tooltip>

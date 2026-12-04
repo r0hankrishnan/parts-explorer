@@ -21,6 +21,8 @@ interface Props {
   ruler?: boolean
   help?: ReactNode
   onCommit: (v: number | null) => void
+  /** Styles page only: render in the invalid state. */
+  demoInvalid?: boolean
 }
 
 const round = (n: number, dp: number) => Math.round(n * 10 ** dp) / 10 ** dp
@@ -29,11 +31,11 @@ const show = (v: number | null) => (v === null ? '' : String(v))
 export function NumberField(p: Props) {
   const id = useId()
   const [text, setText] = useState(show(p.value))
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(p.demoInvalid ? `Enter a number from ${p.min} to ${p.max}` : null)
   useEffect(() => {
     setText(show(p.value))
-    setError(null)
-  }, [p.value])
+    if (!p.demoInvalid) setError(null)
+  }, [p.value, p.demoInvalid])
 
   const message = `Enter a number from ${p.min} to ${p.max}`
   const parse = (s: string): { ok: true; v: number | null } | { ok: false } => {

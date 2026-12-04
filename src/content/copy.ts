@@ -25,3 +25,16 @@ export function changeLabel(c: Change) {
 }
 
 export const countText = (fit: number, near: number) => `${fit} fit · ${near} near ${near === 1 ? 'miss' : 'misses'}`
+
+/** Chart text alternative (WCAG 1.1.1): "At 28 mm, 2 fit. Next step: 32 mm, 4 fit." */
+export function chartSummary(points: { bore: number; count: number }[], bore: number) {
+  const now = points.find((p) => p.bore === bore)?.count ?? 0
+  const next = points.find((p) => p.bore > bore && p.count > now)
+  return `At ${bore} mm, ${now} fit.${next ? ` Next step: ${next.bore} mm, ${next.count} fit.` : ''}`
+}
+
+/** "a" or "an" before a spoken number: an 8, an 11, an 18, an 80…; a 12, a 12.5. */
+export function article(n: number) {
+  const whole = String(Math.trunc(Math.abs(n)))
+  return whole.startsWith('8') || whole === '11' || whole === '18' ? 'an' : 'a'
+}
