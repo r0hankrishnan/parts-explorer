@@ -234,6 +234,10 @@ a { color: var(--color-primary); }
 .card-note { color: var(--color-text-muted); }
 .card-note svg { flex: none; }
 .card-actions { gap: var(--space-1) var(--space-2); }
+.card-actions-end { margin-left: auto; display: inline-flex; }
+.tip-line { display: block; }
+.tip-line + .tip-line { margin-top: var(--space-1); }
+.card-head-end .tip, .card-actions-end .tip { left: auto; right: 0; transform: none; }
 .grip {
   display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0;
   border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--color-text-muted); cursor: grab; touch-action: none;

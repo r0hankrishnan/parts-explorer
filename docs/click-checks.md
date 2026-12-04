@@ -91,3 +91,11 @@ Demo rehearsal (about 2 minutes) on http://localhost:5173/ in a private window:
 
 ## Cuts (build-plan §8)
 None. Every phase finished well inside its budget (total build time about 25 minutes against 3 h 15 min), so no checkpoint triggered a cut. The optional Playwright drag test was built, not cut.
+
+## Follow-up: copy reduction (style guide v1.2)
+Team request: less text across the app; longer explanations behind Carbon icons with hover/focus tooltips. Changed: bearing cards (mounting note, shoulder check and "where to buy" behind the Information icon; "Load rating 5.6 kN" → "5.6 kN" with a tooltip; Add to compare is an icon-only Compare button) and the Weights panel (no "no change" on unchanged rows). The docs were updated to match (style guide §7, §8.6, §8.9, §10, §15; screen list). Kept on purpose: reasons, tray count, "Outside Ø … (grew)", "View catalog page" / "View series page", fix panel, disclaimer and chart text.
+1. Each card is now 3 lines (4 when it has a reason): ID row, "12 × 28 × 8 mm 5.6 kN 20.5 g (est.)", then Try · View catalog page · Compare icon.
+2. Hover or Tab to the ⓘ on a card: the tooltip shows "Bore housing to 28 mm · light press fit" and the NSK distributors line. Try 6201, then open its ⓘ: "Shoulder sizes: see catalog page" is added.
+3. Hover the "5.6 kN" value: tooltip "Load rating".
+4. Click the Compare icon on 3 cards: it shows pressed; the 4th is disabled with "Compare holds 3. Remove one first."
+5. Try 6001: Weights shows +20.5 g only on Bearing and Assembly; Shaft and Housing show no delta.

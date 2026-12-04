@@ -1,12 +1,12 @@
-// Bearing card (style guide §8.6): grip, ID, type, copy; dims, load rating, mass; reason/load/shoulder; mounting note; actions.
+// Bearing card (style guide §8.6): grip, ID, type, notes (Information tooltip), copy; dims, load rating, mass; reason/load; actions.
 import { useRef, useState, type PointerEvent as RPointerEvent } from 'react'
 import { shortType, type Bearing } from '../lib/catalog'
 import { dims, grams, num } from '../lib/format'
 import { bearingMass } from '../lib/weight'
-import { Checkmark, Copy, Draggable, Information, Launch, WarningAlt } from '../ui/icons'
+import { Compare as CompareIcon, Copy, Draggable, Information, Launch, WarningAlt } from '../ui/icons'
+import { GLOSSARY } from '../content/glossary'
 import { shoulderLine } from '../content/copy'
 import { Button } from './Button'
-import { Help } from './Help'
 import { Pill } from './Pill'
 import { Tooltip } from './Tooltip'
 
@@ -55,6 +55,23 @@ export function BearingCard(p: CardProps) {
         <Pill kind="type">{shortType(b.type)}</Pill>
         {p.isNew && <Pill kind="new" testid={`new-${b.id}`} />}
         <span className="card-head-end">
+          <Tooltip
+            text={
+              <>
+                <span className="tip-line">Bore housing to {num(b.D)} mm · light press fit</span>
+                {p.tried && (
+                  <span className="tip-line" data-testid={`shoulder-${b.id}`}>
+                    {shoulder ?? 'Shoulder sizes: see catalog page'}
+                  </span>
+                )}
+                <span className="tip-line">{GLOSSARY.Buy}</span>
+              </>
+            }
+          >
+            <button type="button" className="btn btn-ghost btn-icon btn-sm" data-testid={`info-${b.id}`} aria-label={`Mounting and buying notes for ${b.id}`}>
+              <Information size={16} aria-hidden="true" />
+            </button>
+          </Tooltip>
           <Tooltip text={copied ?? 'Copy ID'}>
             <button type="button" className="btn btn-ghost btn-icon btn-sm" data-testid={`copy-${b.id}`} aria-label={`Copy ${b.id}`} onClick={copy}>
               <Copy size={16} aria-hidden="true" />
@@ -65,9 +82,11 @@ export function BearingCard(p: CardProps) {
       </div>
       <div className="card-row card-meta t-small">
         <span className="t-num-sm muted">{dims(b)}</span>
-        <span>
-          Load rating <span className="t-num-sm">{b.Cr} kN</span>
-        </span>
+        <Tooltip text="Load rating">
+          <span className="t-num-sm" tabIndex={0} aria-label={`Load rating ${b.Cr} kN`}>
+            {b.Cr} kN
+          </span>
+        </Tooltip>
         {m.estimate ? (
           <Tooltip text="Estimated from size; NSK doesn't list a mass.">
             <span className="t-num-sm" tabIndex={0}>
@@ -90,16 +109,6 @@ export function BearingCard(p: CardProps) {
           Rating below your load
         </p>
       )}
-      {p.tried && (
-        <p className="card-note t-small" data-testid={`shoulder-${b.id}`}>
-          {shoulder ?? 'Shoulder sizes: see catalog page'}
-          <Help term="Shoulder" />
-        </p>
-      )}
-      <p className="card-note t-small">
-        <Information size={16} aria-hidden="true" />
-        Bore housing to {num(b.D)} mm · light press fit
-      </p>
       <div className="card-row card-actions">
         <Button variant="secondary" testid={`try-${b.id}`} onClick={p.onTry} aria-label={`Try ${b.id}`}>
           Try
@@ -108,18 +117,26 @@ export function BearingCard(p: CardProps) {
           {b.linkKind === 'series' ? 'View series page' : 'View catalog page'}
           <Launch size={16} aria-hidden="true" />
         </a>
-        <Help term="Buy" />
-        {p.compareFull && !p.inCompare ? (
-          <Tooltip text="Compare holds 3. Remove one first.">
-            <Button variant="tonal" size="sm" testid={`cmp-${b.id}`} aria-disabled="true" onClick={() => {}}>
-              Add to compare
-            </Button>
-          </Tooltip>
-        ) : (
-          <Button variant="tonal" size="sm" testid={`cmp-${b.id}`} aria-pressed={p.inCompare} onClick={p.onCompare} icon={p.inCompare ? <Checkmark size={16} aria-hidden="true" /> : undefined}>
-            Add to compare
-          </Button>
-        )}
+        <span className="card-actions-end">
+          {p.compareFull && !p.inCompare ? (
+            <Tooltip text="Compare holds 3. Remove one first.">
+              <Button variant="tonal" size="sm" iconOnly testid={`cmp-${b.id}`} aria-label={`Add ${b.id} to compare`} aria-disabled="true" onClick={() => {}} icon={<CompareIcon size={16} aria-hidden="true" />} />
+            </Tooltip>
+          ) : (
+            <Tooltip text={p.inCompare ? 'Remove from compare' : 'Add to compare'}>
+              <Button
+                variant="tonal"
+                size="sm"
+                iconOnly
+                testid={`cmp-${b.id}`}
+                aria-label={`Add ${b.id} to compare`}
+                aria-pressed={p.inCompare}
+                onClick={p.onCompare}
+                icon={<CompareIcon size={16} aria-hidden="true" />}
+              />
+            </Tooltip>
+          )}
+        </span>
       </div>
     </article>
   )

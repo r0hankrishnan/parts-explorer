@@ -51,12 +51,13 @@ Any unknown hash (`#foo`) goes to `#/`. Hash routes keep refreshes working on Gi
 | Tray heading and count | `tray-count` | "2 fit · 4 near misses", live | R7 |
 | Fits group (by type) | `group-fits` | Cards that fit, sorted by load rating | R7, SC "grouped by type" |
 | Near-misses group | `group-near` | Faded cards with reasons, closest first | R7, SC |
-| Bearing card | `card-{id}` | ID, type, d × D × B, load rating, mass, reason, mounting note, shoulder checks (after Try) | R7, B2, B3 |
+| Bearing card | `card-{id}` | ID, type, d × D × B, load rating, mass, reason; mounting note and shoulder checks (after Try) in the Information tooltip | R7, B2, B3 |
 | Card: grip | `grip-{id}` | Drag onto the drawing | R4 |
 | Card: Try | `try-{id}` | Draws it in the drawing and updates weights and the fix panel within 0.1 s | R6 |
 | Card: catalog link | `link-{id}` | Opens NSK in a new tab. Text is "View catalog page" for an exact page and **"View series page"** when the link is NSK's family page (8 of the original 12: 7001AW, 7201AW, 7301AW, 6800, 6000, 7000AW, 6200, 7300BW), so the TA isn't surprised. | R7 |
 | Card: Copy ID | `copy-{id}` | Copies "6001"; tooltip "Copied" / "Couldn't copy" | I1 (catalog ↔ CAD gap) |
-| Card: Add to compare | `cmp-{id}` | Adds to Compare (max 3) | WF 6 |
+| Card: Add to compare | `cmp-{id}` | Icon-only Compare button, tooltip "Add to compare"; adds to Compare (max 3) | WF 6 |
+| Card: notes | `info-{id}` | Information icon; tooltip with the mounting note, the shoulder check (after Try) and where to buy | B2, B3, I1 |
 | Glossary tooltips | `help-{term}` | One sentence each, from glossary.md | I1 |
 | Disclaimer | `disclaimer` | "Size check only. Confirm load, speed and fits in the NSK catalog." | I3 |
 | Debug overlay (`?debug`) | `debug` | Cursor-to-handle px; move → paint ms; FPS in 3D | R4, R5, R7, G7 |
@@ -125,7 +126,7 @@ React error boundary around the app: "Something went wrong." + **Reset and reloa
 | Picks brass or PLA | Swatch fill; conflict still readable by hatch and pill (SG §2.9) |
 | Enters 100 kN load | S1.13: all flagged; nothing disappears |
 | Clicks a catalog link for 7001AW and lands on a family page | Link text "View series page" (S1 card) |
-| Asks "where do I buy it?" | Copy ID + Help tooltip "NSK sells through distributors such as RS and McMaster-Carr" (glossary); no unverified store links |
+| Asks "where do I buy it?" | Copy ID + the card's Information tooltip "NSK sells through distributors such as RS and McMaster-Carr" (glossary); no unverified store links |
 | Refreshes, uses the Back button, opens `#compare` directly | Hash routes, persisted state, S2 empty state |
 | Adds a 4th bearing to Compare | S1.20 |
 | Asks "why is 6001's weight an estimate?" | "(est.)" tooltip (SG §8.9) |

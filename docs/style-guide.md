@@ -213,7 +213,7 @@ Decided by the team (see the decision log). Carbon was designed alongside IBM Pl
 Rules:
 - Size 16 in text, pills, cards and buttons with labels; size 20 for icon-only toolbar buttons. Color is always `currentColor`.
 - An icon-only button must have an `aria-label` and a tooltip. Decorative icons get `aria-hidden`.
-- No icon without a word next to it, except Copy, Close, Reset and the steppers, which have tooltips.
+- No icon without a word next to it, except Copy, Close, Reset, the steppers, and on bearing cards Information (mounting and buying notes) and Compare (add to compare), which have tooltips. (v1.2: copy reduction)
 - 2D/3D and the view presets use text labels, not icons ("2D", "3D", "Iso", "Front", "Right", "Top"), because text is clearer than icon guesses for these.
 
 ---
@@ -252,11 +252,12 @@ Track `bg-sunken`, 2 px inner padding, `radius-sm`. Segments are 28 px tall and 
 
 ### 8.6 Bearing card (tray)
 - Surface, 1 px `border-subtle`, `radius-md`, padding 12, gap 8.
-- **Row 1:** Draggable grip; ID in `--type-num-md` ("6001"); Type pill; Copy (icon button).
-- **Row 2:** dimensions as "12 × 28 × 8 mm" (`--type-num-sm`, muted), then "Load rating 5.6 kN" and "20.5 g (est.)" or "37.0 g".
-- **Row 3, only when shown:** a reason line, a load line or a shoulder check.
-- **Row 4:** Mounting note (Information icon), one line, for example "Bore housing to 28 mm · light press fit". (B3, I3)
-- **Row 5:** Try (secondary) · View catalog page (ghost + Launch).
+- **Row 1:** Draggable grip; ID in `--type-num-md` ("6001"); Type pill; Information (icon button) and Copy (icon button).
+- **Row 2:** dimensions as "12 × 28 × 8 mm" (`--type-num-sm`, muted), then "5.6 kN" (tooltip "Load rating") and "20.5 g (est.)" or "37.0 g".
+- **Row 3, only when shown:** a reason line or a load line.
+- **Information tooltip** (hover or focus): the mounting note "Bore housing to 28 mm · light press fit" (B3, I3); after Try, the shoulder check; and "NSK sells through distributors such as RS and McMaster-Carr."
+- **Row 4:** Try (secondary) · View catalog page (ghost + Launch) · Add to compare (tonal icon-only Compare button; tooltip "Add to compare" / "Remove from compare").
+- v1.2 (copy reduction, team request): the mounting note, shoulder check and buying note moved from visible rows into the Information tooltip; "Load rating" moved into a tooltip.
 
 | State | Treatment |
 |---|---|
@@ -281,7 +282,7 @@ Track `bg-sunken`, 2 px inner padding, `radius-sm`. Segments are 28 px tall and 
 
 ### 8.9 Weights panel
 - Rows: Shaft, Housing, Bearing, then a 1 px divider and **Assembly** (`--type-num-lg`).
-- Each row: label (body), value (`--type-num`) and the change since the last try (`--type-num-sm`, muted, "+20.5 g" / "−5.1 g" / "no change").
+- Each row: label (body), value (`--type-num`) and the change since the last try (`--type-num-sm`, muted, "+20.5 g" / "−5.1 g"). A row that didn't change shows no delta (v1.2; was "no change").
 - Estimated values carry the suffix "(est.)" with a tooltip: "Estimated from size; NSK doesn't list a mass." (R3, R6)
 - A caption shows the shaft length used: "Shaft 12 × 60 mm".
 
@@ -335,8 +336,8 @@ Info: primary-light background with Information icon and text. Warning: conflict
 | Shaft outside 10 to 30 mm | Tray | "We cover 10 to 30 mm shafts." | Chip to the nearest size |
 | Nothing fits at this bore and width | Tray (Fits group) | "Nothing fits yet." | Chip: "Set bore to 26 mm" (the smallest change that makes one fit) |
 | Load higher than a bearing's rating | Card row 3 | "Rating below your load" (WarningAlt) | none (advisory; never moves the card out of Fits) |
-| Shoulder data present (15 to 30 mm bearings) | Card, expanded on Try | "Shaft shoulder ≥ 17 mm · Housing shoulder ≤ 26 mm · Corner radius ≤ 0.3 mm", with Help tooltip on "shoulder" | none (B2) |
-| Shoulder data missing (original 12) | Card, on Try | "Shoulder sizes: see catalog page" | none |
+| Shoulder data present (15 to 30 mm bearings) | Card Information tooltip, after Try | "Shaft shoulder ≥ 17 mm · Housing shoulder ≤ 26 mm · Corner radius ≤ 0.3 mm", with Help tooltip on "shoulder" | none (B2) |
+| Shoulder data missing (original 12) | Card Information tooltip, after Try | "Shoulder sizes: see catalog page" | none |
 | Saved state unreadable | Top banner (info) | "Couldn't restore your last session. Started fresh." | Close |
 | Compare full (3) | Tonal button disabled + tooltip | "Compare holds 3. Remove one first." | none |
 
@@ -395,5 +396,6 @@ A small, out-of-the-way panel for adjusting how the 2D and 3D drawings look. It'
 - **Tests:** every default equals this table; every value is clamped to its range; a corrupt saved value falls back to the default.
 
 ## 15. Change log
+- v1.2 (Dec 4): copy reduction (team request): card notes (mounting, shoulder, where to buy) behind an Information tooltip; "Load rating" label into a tooltip; Add to compare is an icon-only Compare button on cards; weights rows show no delta when unchanged.
 - v1.1 (Dec 4): D8 (3D cutaway closes in Right/Left views); D9 (Drawing settings panel, §16; Settings icon, 17 icons).
 - v1 (Dec 4): lucide → Carbon (team decision); added the material swatch category, motion, 2D drawing rules, content rules, state list, and 7 extra icons.

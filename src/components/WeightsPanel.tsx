@@ -1,4 +1,4 @@
-// Weights panel (style guide §8.9, R3, R6): rows with deltas since the last try; "(est.)"; shaft length caption.
+// Weights panel (style guide §8.9, R3, R6): rows with deltas since the last try (blank when unchanged); "(est.)"; shaft length caption.
 import { delta, grams, num } from '../lib/format'
 import { SHAFT_LENGTH_MM, type Weights } from '../lib/weight'
 import { Tooltip } from './Tooltip'
@@ -16,7 +16,7 @@ export function WeightsPanel({ w, ref0, shaft, hasBearing }: { w: Weights; ref0:
           </Tooltip>
         )}
       </span>
-      <span className="t-num-sm muted w-delta">{ref0 ? delta(w[key] - ref0[key]) : ''}</span>
+      <span className="t-num-sm muted w-delta">{ref0 && Math.round((w[key] - ref0[key]) * 10) !== 0 ? delta(w[key] - ref0[key]) : ''}</span>
     </div>
   )
   return (
