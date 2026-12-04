@@ -157,3 +157,4 @@ vite.config.ts.timestamp-*
 .nx/migrate-runs
 test-results/
 playwright-report/
+*.pptx
