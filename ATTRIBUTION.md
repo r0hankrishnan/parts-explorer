@@ -10,6 +10,7 @@ Large parts of this code were written with Claude Code (Anthropic) from prompts 
 - Phase 6 (2026-12-04): hardening only (no features): production build checked with `npm run preview` for console errors on #/ (2D and 3D), #compare and #styles; README and this file updated. GitHub Pages deploy not set up yet (demo runs on localhost).
 - Copy reduction (2026-12-04): bearing cards compacted (notes behind an Information tooltip, icon-only Compare button, "Load rating" in a tooltip), weights rows without "no change"; tooltips now describe their control (aria-describedby); style guide v1.2 and screen list updated to match.
 - Hover preview and settings state (2026-12-04): hovering a bearing card previews it as a dashed ghost in 2D and 3D (D11); Settings button pressed state "Editing drawing" with explicit tooltips; toolbar tooltips no longer clipped by the top bar; style guide v1.3, screen list S1.22; e2e/preview.spec.ts (3 tests).
+- 3D overlap (2026-12-04): fixed the flickering interference volume (polygon offset, solid with plain caps); rings steel by default; hover pulse on the overlap with a new `--dur-pulse` token; removed the opacity setting (D12, style guide v1.4).
 
 ### Earlier prototype (before Dec 4)
 The first prototype (replaced during the Dec 4 build) was generated with Claude (Anthropic) from these prompts:
@@ -21,7 +22,7 @@ The first prototype (replaced during the Dec 4 build) was generated with Claude 
 <!-- Team: replace items 3 and 4 with the exact prompt text from the chat, as the course requires exact prompts for non-code AI use. -->
 
 ## AI use outside code
-Planning (requirements review, style guide, screen list, build plan) used Claude (claude.ai) with the prompts recorded in docs/decision-log-and-ai-use.md. All design decisions were made by the team (decision log D1–D11).
+Planning (requirements review, style guide, screen list, build plan) used Claude (claude.ai) with the prompts recorded in docs/decision-log-and-ai-use.md. All design decisions were made by the team (decision log D1–D12).
 - Style-guide enforcement (eslint-rules/style-tokens.js, .stylelintrc.json, src/styles/tokens.css, tokens.manifest.ts, token.ts, display.ts, src/ui/icons.ts, tests/tokens.test.ts, tests/lint-rules.test.ts, tests/display.test.ts) was written with Claude (claude.ai) and tested before handoff. `.stylelintrc.json` was missing from the starter zip and was recreated by Claude Code from docs/repo-setup.md §4.
 - docs/ (style guide, screen list, requirements review, build plan, repo setup, decision log) was drafted with Claude from the team's research and requirements.
 - docs/look-reference.html is a Claude-written reference page for the 2D drawing, drag and 3D cutaway; src/three/viewer.ts and src/drawing2d/ port its logic.

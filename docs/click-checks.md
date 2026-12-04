@@ -108,3 +108,11 @@ On http://localhost:5173/?debug with the 12 / 28 / 10 example:
 4. Tab to a card's Try button: the same preview shows.
 5. Hover the Settings icon (top right): the tooltip "Drawing settings / Change how the 2D and 3D drawings look. Opens in place of the bearing list." is fully visible.
 6. Click it: the button turns tonal blue and reads "Editing drawing"; the tray is replaced by Drawing settings. Hover it: "Close drawing settings and show the bearing list". Click again: back to the tray.
+
+## Follow-up: 3D overlap (D12, style guide v1.4)
+On http://localhost:5173/?debug with the 12 / 28 / 10 example, Try 6301 and switch to 3D:
+1. The bearing rings are steel; only the region where the bearing collides with the housing is amber.
+2. Orbit slowly: the amber region stays solid, with no flickering stripes, in Iso, Front and Right.
+3. Move the mouse onto the amber region: it glows brighter and dimmer about once a second; move off and it stops.
+4. With reduced motion on (macOS: Accessibility › Display › Reduce motion), hovering shows a steady glow instead.
+5. Try 6001 (fits): steel rings, no amber anywhere. Drawing settings › Bearing rings › Status color brings back teal/amber rings.

@@ -60,7 +60,7 @@ All text and background pairs were checked for contrast.
 ### 2.6 Status: conflict (amber)
 | Token | Value | Used for |
 |---|---|---|
-| `--color-conflict` | #B45309 | Conflict stroke and hatch in 2D, interference volume in 3D, WarningAlt icon, invalid field border |
+| `--color-conflict` | #B45309 | Conflict stroke and hatch in 2D, overlap (interference) volume in 3D (solid), WarningAlt icon, invalid field border |
 | `--color-conflict-strong` | #8A4B08 | **Text** on amber-light (6.1:1); reason lines; conflict-pill text |
 | `--color-conflict-light` | #FFF1DD | Fix panel background, conflict-pill background, tried-bearing fill when it doesn't fit |
 
@@ -91,7 +91,7 @@ The 9 colors in `catalog.json > materials[].color` (for example carbon steel #8A
 
 - **Never put `--color-fit` or `--color-conflict` text on their own light tints** (4.5:1 is borderline). Use the `-strong` shade.
 - Weight changes are neutral, not good or bad: deltas use `text-muted`, never teal or amber. Lighter isn't automatically better; Interview 3 notes engineers trade size and capacity.
-- No gradients and no transparency except: the drag ghost (opacity 0.9), the near-miss thumbnail (opacity 0.5) and the 3D interference volume (opacity 0.55).
+- No gradients and no transparency except: the drag ghost (opacity 0.9), the near-miss thumbnail (opacity 0.5). The 3D overlap volume is solid (v1.4; was opacity 0.55).
 
 ---
 
@@ -175,13 +175,14 @@ Rules:
 | `--dur-fast` | 120 ms | Hover, pressed and focus changes |
 | `--dur-base` | 200 ms | "New" highlight fade-in; fix-panel open; 3D housing resize settling |
 | `--dur-camera` | 400 ms | 3D preset view moves (R5: "about 0.4 seconds") |
+| `--dur-pulse` | 1200 ms | One cycle of the 3D overlap glow while the mouse is on it (D12) |
 | `--ease-standard` | cubic-bezier(0.2, 0, 0, 1) | Everything |
 
 Rules:
 - **2D never animates during a drag.** The handle, outer edge, list and chart update in the same frame. (R4 "same frame", R7 within 0.1 s, B6 Shneiderman: 100 ms)
 - 3D starts updating in the same frame and may ease to the final size within 200 ms. (R5 within 0.1 s to start)
 - `prefers-reduced-motion: reduce` sets every duration to 0, including camera moves.
-- No looping or attention-seeking animation. "New" cards get a static fit border and a "New" pill, no pulse.
+- No looping or attention-seeking animation. "New" cards get a static fit border and a "New" pill, no pulse. The one exception is the 3D overlap, which pulses softly only while the mouse is on it (D12); with reduced motion it shows a steady glow instead.
 
 ---
 
@@ -354,7 +355,7 @@ Info: primary-light background with Information icon and text. Warning: conflict
 
 ## 12. 3D scene (R5; also see the look reference artifact in Step 3)
 - Clear color `--color-bg-app` (read from CSS at runtime). Shaft and housing use the material swatch colors. Metals (steel, stainless, aluminum, titanium, brass) use metalness 0.6 and roughness 0.4; plastics (acetal, nylon, PLA) use metalness 0 and roughness 0.7.
-- Bearing rings: fit color when the bearing fits; conflict color when the tried bearing doesn't fit. The interference volume is conflict at opacity 0.55. Cut faces use the section hatch in `--color-line`.
+- Bearing rings: stainless steel from the catalog data, whether or not the bearing fits (D12; Drawing settings can switch to a status tint or full status color). The overlap with the housing is a **solid** conflict-amber volume with plain conflict cut faces, drawn with a polygon offset so it never flickers against the faces it shares with the outer ring and the housing bore. While the mouse is on it, it glows softly toward `--color-conflict-light` (emissive 0.1–0.5) over `--dur-pulse`; steady 0.3 with reduced motion. Other cut faces use the section hatch in `--color-line`.
 - The axis widget is monochrome: `--color-line-strong` lines with X, Y and Z text labels. CAD's usual red/green/blue would add three colors outside the palette. (TD default; we can revisit in Step 3)
 - Preset buttons: Iso, Front, Right, Top as a segmented control; Bottom, Back and Left in an overflow (R5). Camera moves take `--dur-camera`.
 
@@ -387,9 +388,8 @@ A small, out-of-the-way panel for adjusting how the 2D and 3D drawings look. It'
   | Dimension lines | Show | Show / Hide |
   | 3D cutaway | Quarter | Quarter / Half / None |
   | Close cutaway in end views | Yes | Yes / No |
-  | Bearing rings | Status color | Status color / Steel with status tint |
+  | Bearing rings | Steel | Steel / Steel with status tint / Status color |
   | Metalness / roughness | 0.6 / 0.4 | 0–1, step 0.05 |
-  | Conflict volume opacity | 0.55 | 0.2–0.9 |
   | Axis widget | Gray + labels | Gray + labels / CAD red, green, blue (the only place RGB axis colors may appear; they're defined in display.ts, with a test) |
   | Camera move | 400 ms | 0–800, step 50 |
 
@@ -398,6 +398,7 @@ A small, out-of-the-way panel for adjusting how the 2D and 3D drawings look. It'
 - **Tests:** every default equals this table; every value is clamped to its range; a corrupt saved value falls back to the default.
 
 ## 15. Change log
+- v1.4 (Dec 4): D12 3D overlap: steel rings by default, solid amber overlap without flicker, hover pulse (`--dur-pulse` 1200 ms, §6); "Conflict volume opacity" setting removed (§2.9, §12, §16).
 - v1.3 (Dec 4): D11 hover preview (dashed ghost, §8.6, §9); Settings button pressed state "Editing drawing" and explicit tooltips (§7, §16).
 - v1.2 (Dec 4): copy reduction (team request): card notes (mounting, shoulder, where to buy) behind an Information tooltip; "Load rating" label into a tooltip; Add to compare is an icon-only Compare button on cards; weights rows show no delta when unchanged.
 - v1.1 (Dec 4): D8 (3D cutaway closes in Right/Left views); D9 (Drawing settings panel, §16; Settings icon, 17 icons).

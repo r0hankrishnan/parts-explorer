@@ -22,10 +22,9 @@ const D2: Row[] = [
 const D3: Row[] = [
   { key: 'cutaway', label: '3D cutaway', options: { quarter: 'Quarter', half: 'Half', none: 'None' } },
   { key: 'closeCutawayEndViews', label: 'Close cutaway in end views', options: { yes: 'Yes', no: 'No' } },
-  { key: 'bearingColor', label: 'Bearing rings', options: { status: 'Status color', tint: 'Steel with status tint' } },
+  { key: 'bearingColor', label: 'Bearing rings', options: { steel: 'Steel', tint: 'Steel with status tint', status: 'Status color' } },
   { key: 'metalness', label: 'Metalness' },
   { key: 'roughness', label: 'Roughness' },
-  { key: 'interferenceOpacity', label: 'Conflict volume opacity' },
   { key: 'axisWidget', label: 'Axis widget', options: { mono: 'Gray + labels', rgb: 'CAD red, green, blue' } },
   { key: 'cameraMs', label: 'Camera move', unit: 'ms' },
 ]

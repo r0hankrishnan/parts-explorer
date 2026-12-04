@@ -13,10 +13,9 @@ export const DISPLAY = {
   dimensions: { kind: 'choice', def: 'show', options: ['show', 'hide'] },
   cutaway: { kind: 'choice', def: 'quarter', options: ['quarter', 'half', 'none'] },
   closeCutawayEndViews: { kind: 'choice', def: 'yes', options: ['yes', 'no'] },
-  bearingColor: { kind: 'choice', def: 'status', options: ['status', 'tint'] },
+  bearingColor: { kind: 'choice', def: 'steel', options: ['steel', 'tint', 'status'] },
   metalness: { kind: 'range', def: 0.6, min: 0, max: 1, step: 0.05 },
   roughness: { kind: 'range', def: 0.4, min: 0, max: 1, step: 0.05 },
-  interferenceOpacity: { kind: 'range', def: 0.55, min: 0.2, max: 0.9, step: 0.05 },
   axisWidget: { kind: 'choice', def: 'mono', options: ['mono', 'rgb'] },
   cameraMs: { kind: 'range', def: 400, min: 0, max: 800, step: 50 },
 } as const satisfies Record<string, Range | Choice<string>>;

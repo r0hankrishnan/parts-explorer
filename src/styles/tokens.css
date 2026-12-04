@@ -56,6 +56,7 @@
   --dur-fast: 120ms;
   --dur-base: 200ms;
   --dur-camera: 400ms;
+  --dur-pulse: 1200ms;
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --z-base: 0;
   --z-sticky: 10;
@@ -64,5 +65,5 @@
   color-scheme: light;
 }
 @media (prefers-reduced-motion: reduce) {
-  :root { --dur-fast: 0ms; --dur-base: 0ms; --dur-camera: 0ms; }
+  :root { --dur-fast: 0ms; --dur-base: 0ms; --dur-camera: 0ms; --dur-pulse: 0ms; }
 }

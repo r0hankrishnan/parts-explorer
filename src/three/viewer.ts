@@ -1,5 +1,7 @@
 // 3D view (R5, style guide §12): shaft, housing (outside Ø grows with the bore), tried bearing with
 // interference volume, cutaway with hatched caps, preset views with eased camera moves, axis widget.
+// D12: rings are steel by default; the overlap is solid conflict amber drawn with a polygon offset so it never
+// z-fights the outer ring or the housing bore it shares faces with, and it pulses softly while the mouse is on it.
 // Plain three.js, no React. Colors come from tokens (token()) or catalog material data; never typed here.
 // Ported from docs/look-reference.html.
 import * as THREE from 'three'
@@ -50,6 +52,11 @@ export class Viewer {
   private lastFps = performance.now()
   private hatch = new Map<string, THREE.CanvasTexture>()
   private envTex: THREE.Texture
+  private overlapMat: THREE.MeshStandardMaterial | null = null
+  private overlapObjs = new Set<THREE.Object3D>()
+  private ray = new THREE.Raycaster()
+  private hot = false
+  private hotT0 = 0
   onFps: ((fps: number) => void) | null = null
 
   constructor(private host: HTMLElement) {
@@ -72,6 +79,8 @@ export class Viewer {
     
     this.grp.rotation.z = -Math.PI / 2 // lathe axis (local Y) → world X: the shaft runs along X
     this.scene.add(this.grp)
+    this.renderer.domElement.addEventListener('pointermove', this.onPointer)
+    this.renderer.domElement.addEventListener('pointerleave', this.onLeave)
     this.ro = new ResizeObserver(() => this.resize())
     this.ro.observe(host)
     this.resize()
@@ -104,6 +113,8 @@ export class Viewer {
 
   dispose() {
     cancelAnimationFrame(this.raf)
+    this.renderer.domElement.removeEventListener('pointermove', this.onPointer)
+    this.renderer.domElement.removeEventListener('pointerleave', this.onLeave)
     this.ro.disconnect()
     this.clear()
     this.hatch.forEach((t) => t.dispose())
@@ -111,6 +122,23 @@ export class Viewer {
     this.controls.dispose()
     this.renderer.dispose()
     this.renderer.domElement.remove()
+  }
+
+  /** Hover test for the overlap pulse: the overlap must be the nearest surface under a mouse pointer. */
+  private onPointer = (e: PointerEvent) => {
+    if (e.pointerType !== 'mouse' || !this.overlapObjs.size) return this.setHot(false)
+    const rect = this.renderer.domElement.getBoundingClientRect()
+    this.ray.setFromCamera(new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1), this.cam)
+    const hits = this.ray.intersectObjects(this.grp.children, true)
+    // The overlap shares faces with the outer ring and the housing bore, so count a tie (within 0.05 mm) as a hit.
+    this.setHot(!!hits.length && hits.some((h) => h.distance <= hits[0].distance + 0.05 && this.overlapObjs.has(h.object)))
+  }
+
+  private onLeave = () => this.setHot(false)
+
+  private setHot(on: boolean) {
+    if (on && !this.hot) this.hotT0 = performance.now()
+    this.hot = on
   }
 
   private resize() {
@@ -159,32 +187,43 @@ export class Viewer {
     })
   }
 
-  /** A revolved rectangle (r0..r1 radially, w wide), with hatched section caps where the cutaway slices it. */
-  private ring(r0: number, r1: number, w: number, m: THREE.Material, phiL: number, capColor: string | null) {
+  /** A revolved rectangle (r0..r1 radially, w wide), with section caps where the cutaway slices it:
+   *  hatched in capColor, or plain in the given material (the overlap). */
+  private ring(r0: number, r1: number, w: number, m: THREE.Material, phiL: number, cap: string | THREE.Material | null) {
     const pts = [new THREE.Vector2(r0, -w / 2), new THREE.Vector2(r1, -w / 2), new THREE.Vector2(r1, w / 2), new THREE.Vector2(r0, w / 2), new THREE.Vector2(r0, -w / 2)]
     const g = new THREE.Group()
     g.add(new THREE.Mesh(new THREE.LatheGeometry(pts, 96, 0, phiL), m))
-    if (phiL < TAU - 1e-3 && capColor) {
+    if (phiL < TAU - 1e-3 && cap) {
       const sp = Number(this.display!.hatchSpacingMm) * 4
       for (const ph of [0, phiL]) {
-        const t = this.hatchTex(capColor).clone()
-        t.needsUpdate = true
-        t.repeat.set((r1 - r0) / sp, w / sp)
-        const cap = new THREE.Mesh(new THREE.PlaneGeometry(r1 - r0, w), new THREE.MeshStandardMaterial({ map: t, side: THREE.DoubleSide, metalness: 0.1, roughness: 0.8 }))
-        cap.position.set((Math.sin(ph) * (r0 + r1)) / 2, 0, (Math.cos(ph) * (r0 + r1)) / 2)
-        cap.rotation.y = ph - Math.PI / 2
-        g.add(cap)
+        let cm: THREE.Material
+        if (typeof cap === 'string') {
+          const t = this.hatchTex(cap).clone()
+          t.needsUpdate = true
+          t.repeat.set((r1 - r0) / sp, w / sp)
+          cm = new THREE.MeshStandardMaterial({ map: t, side: THREE.DoubleSide, metalness: 0.1, roughness: 0.8 })
+        } else cm = cap
+        const mesh = new THREE.Mesh(new THREE.PlaneGeometry(r1 - r0, w), cm)
+        mesh.position.set((Math.sin(ph) * (r0 + r1)) / 2, 0, (Math.cos(ph) * (r0 + r1)) / 2)
+        mesh.rotation.y = ph - Math.PI / 2
+        g.add(mesh)
       }
     }
     return g
   }
 
   private clear() {
+    this.overlapMat = null
+    this.overlapObjs.clear()
+    this.hot = false
+    const seen = new Set<THREE.Material>()
     this.grp.traverse((o) => {
       const m = o as THREE.Mesh
       m.geometry?.dispose()
       const mats = Array.isArray(m.material) ? m.material : m.material ? [m.material] : []
       mats.forEach((x) => {
+        if (seen.has(x)) return
+        seen.add(x)
         ;(x as THREE.MeshStandardMaterial).map?.dispose()
         x.dispose()
       })
@@ -204,7 +243,8 @@ export class Viewer {
     const b = s.tried
     if (b) {
       const status = token(s.fits ? 'color-fit' : 'color-conflict')
-      const ringColor = d.bearingColor === 'status' ? status : `#${col(s.steel.color).lerp(col(status), 0.4).getHexString()}`
+      const ringColor =
+        d.bearingColor === 'status' ? status : d.bearingColor === 'tint' ? `#${col(s.steel.color).lerp(col(status), 0.4).getHexString()}` : s.steel.color
       const t = ((b.D - b.d) / 2) * 0.28
       const rm = this.mat(ringColor, true)
       this.grp.add(this.ring(b.d / 2, b.d / 2 + t, b.B, rm, L, ringColor))
@@ -222,16 +262,24 @@ export class Viewer {
         this.grp.add(ball)
       }
       if (!s.fits) {
-        const im = this.mat(token('color-conflict'), false, { transparent: true, opacity: Number(d.interferenceOpacity), depthWrite: false })
-        if (b.D > s.bore) this.grp.add(this.ring(s.bore / 2, b.D / 2, Math.min(b.B, s.width) + 0.2, im, L, null))
+        // Solid, and pulled toward the camera in the depth test so it wins over the faces it shares (no flicker).
+        const conflict = token('color-conflict')
+        const im = this.mat(conflict, false, { emissive: col(token('color-conflict-light')), emissiveIntensity: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })
+        this.overlapMat = im
+        const parts: THREE.Object3D[] = []
+        if (b.D > s.bore) parts.push(this.ring(s.bore / 2, b.D / 2, Math.min(b.B, s.width) + 0.2, im, L, im))
         if (b.B > s.width) {
           const e = (b.B - s.width) / 2
           for (const sg of [-1, 1]) {
-            const r = this.ring(b.d / 2, b.D / 2, e, im, L, null)
+            const r = this.ring(b.d / 2, b.D / 2, e, im, L, im)
             r.position.y = sg * (s.width / 2 + e / 2)
-            this.grp.add(r)
+            parts.push(r)
           }
         }
+        parts.forEach((p) => {
+          p.traverse((o) => this.overlapObjs.add(o))
+          this.grp.add(p)
+        })
       }
     }
     this.renderer.setClearColor(col(token('color-bg-app')))
@@ -277,6 +325,14 @@ export class Viewer {
     })
   }
 
+  /** Overlap glow toward conflict-light while hovered: eases between 0.1 and 0.5 over --dur-pulse; steady 0.3 when motion is reduced. */
+  private pulse(now: number) {
+    const period = parseFloat(token('dur-pulse'))
+    if (!period || reduceMotion()) return 0.3
+    const k = 0.5 - 0.5 * Math.cos((TAU * (now - this.hotT0)) / period)
+    return 0.1 + 0.4 * k
+  }
+
   private loop = (now: number) => {
     this.raf = requestAnimationFrame(this.loop)
     if (this.tween) {
@@ -286,6 +342,7 @@ export class Viewer {
       if (k >= 1) this.tween = null
     }
     this.controls.update()
+    if (this.overlapMat) this.overlapMat.emissiveIntensity = this.hot ? this.pulse(now) : 0
     const w = this.host.clientWidth
     const h = this.host.clientHeight
     const r = this.renderer
