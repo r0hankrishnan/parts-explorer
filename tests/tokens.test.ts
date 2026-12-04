@@ -21,7 +21,6 @@ describe('style guide tokens', () => {
   it.each(CONTRAST)('%s on %s meets %s:1', (fg, bg, min) => {
     expect(ratio(COLORS[fg], COLORS[bg])).toBeGreaterThanOrEqual(min);
   });
-  // src/styles/legacy/ is skipped until Phase 3 deletes it (build-plan.md).
   it('every var(--x) used in src exists in tokens.css', () => {
     const missing: string[] = [];
     for (const f of walk('src').filter(f => /\.(css|tsx?)$/.test(f) && !f.endsWith('tokens.css') && !f.includes('styles/legacy') && !LEGACY_FILES.includes(f)))

@@ -4,7 +4,7 @@ export const WALL = 3
 export const outsideDiameter = (bore: number) => Math.max(MIN_OUTSIDE_D, bore + 2 * WALL)
 export const outsideGrew = (bore: number) => outsideDiameter(bore) > MIN_OUTSIDE_D
 
-/** Drag/field limits (requirements-review edit 4). */
+/** Drag/field limits (requirements R4, Width). */
 export const BORE_MAX = 80
 export const WIDTH_MIN = 4
 export const WIDTH_MAX = 25

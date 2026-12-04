@@ -1,6 +1,6 @@
 # Bearing Fit Explorer: Screen and state list (Step 2, Dec 4 2026)
 
-Source tags as in the style guide: R1 to R8 (requirements, with R8 = shaft input from requirements-review), I1 to I3, B1 to B6, WF (wireframe panel 1 to 6), SC (scenario), SG (style guide §), D# (decision log). `testid` values are the `data-testid` attributes the build plan's tests and click checks use.
+Source tags as in the style guide: R1 to R8 (requirements, with R8 = shaft input), I1 to I3, B1 to B6, WF (wireframe panel 1 to 6), SC (scenario), SG (style guide §), D# (decision log). `testid` values are the `data-testid` attributes the build plan's tests and click checks use.
 
 ## Screen inventory
 | # | Screen | Route | Wireframe | Status in existing code |
@@ -141,7 +141,7 @@ React error boundary around the app: "Something went wrong." + **Reset and reloa
 | Refreshes, uses the Back button, opens `#compare` directly | Hash routes, persisted state, S2 empty state |
 | Adds a 4th bearing to Compare | S1.20 |
 | Asks "why is 6001's weight an estimate?" | "(est.)" tooltip (SG §8.9) |
-| Asks "why can't I use an 11 mm shaft?" | S1.10 + requirements-review fact check |
+| Asks "why can't I use an 11 mm shaft?" | S1.10 + the fact check in requirements.md |
 | Asks "a 28 mm bearing in a 34 mm hole would be loose" | Mounting note "Bore housing to 28 mm for a light press fit" (G1) |
 | Opens on a phone or narrow window | S1.19 (laptop app; the assignment says "correct device") |
 | Laptop with no GPU | R5 frame counter in `?debug`; 3D lazy and optional |

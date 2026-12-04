@@ -3,7 +3,7 @@
 // D12: rings are steel by default; the overlap is solid conflict amber drawn with a polygon offset so it never
 // z-fights the outer ring or the housing bore it shares faces with, and it pulses softly while the mouse is on it.
 // Plain three.js, no React. Colors come from tokens (token()) or catalog material data; never typed here.
-// Ported from docs/look-reference.html.
+// Ported from the reference cutaway written during planning (see git history).
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'

@@ -1,4 +1,4 @@
-// Playwright: R4 tracking test (optional, build-plan Phase 2). Run `npm run e2e` (starts the dev server).
+// Playwright e2e tests. Run `npm run e2e` (starts the dev server).
 import { defineConfig } from '@playwright/test'
 
 export default defineConfig({

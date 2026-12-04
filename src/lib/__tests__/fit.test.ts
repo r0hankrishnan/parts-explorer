@@ -1,4 +1,4 @@
-// Named tests for R3 and R7 (build-plan Phase 1). Never change an expected number.
+// Named tests for R3 and R7. Never change an expected number.
 import { describe, expect, it } from 'vitest'
 import { bearingById, bearingsForShaft, BEARINGS, SHAFT_SIZES } from '../catalog'
 import { fitReasons, fitsVsBore, listFor, smallestChangeToFit } from '../fit'

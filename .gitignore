@@ -158,3 +158,6 @@ vite.config.ts.timestamp-*
 test-results/
 playwright-report/
 *.pptx
+
+# Personal case study kit (copied out by hand)
+case-study/
