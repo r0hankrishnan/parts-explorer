@@ -12,7 +12,8 @@
     "build:single": "tsc -b && vite build --mode single --outDir dist-single",
     "typecheck": "tsc -b",
     "lint:css": "stylelint \"src/**/*.css\"",
-    "check": "npm run typecheck && npm run lint && npm run lint:css && npm run test"
+    "check": "npm run typecheck && npm run lint && npm run lint:css && npm run test",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@carbon/icons-react": "^11.93.0",
