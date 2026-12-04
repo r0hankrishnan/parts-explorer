@@ -5,7 +5,8 @@ import { NumberField } from '../components/NumberField'
 import { Pill } from '../components/Pill'
 import { Segmented } from '../components/Segmented'
 import { MaterialSelect } from '../components/Select'
-import { bearingById, MATERIALS } from '../lib/catalog'
+import { bearingById, DEFAULT_HOUSING_MATERIAL, DEFAULT_SHAFT_MATERIAL, MATERIALS, materialByName } from '../lib/catalog'
+import { mountingNotes } from '../content/copy'
 import { fitReasons } from '../lib/fit'
 import { COLORS, ICONS, SIZES } from '../styles/tokens.manifest'
 import * as Icons from '../ui/icons'
@@ -44,6 +45,7 @@ export function StyleGuide() {
       tried={false}
       isNew={false}
       load={null}
+      notes={mountingNotes(b, materialByName(DEFAULT_SHAFT_MATERIAL), materialByName(DEFAULT_HOUSING_MATERIAL))}
       inCompare={false}
       compareFull={false}
       onTry={noop}
@@ -163,7 +165,7 @@ export function StyleGuide() {
         <div className="sg-row">
           <NumberField label="Width" testid="sg-field" value={10} unit="mm" min={4} max={25} step={1} decimals={0} ruler onCommit={noop} />
           <NumberField label="Width (invalid)" testid="sg-field-invalid" value={10} unit="mm" min={4} max={25} step={1} decimals={0} ruler onCommit={noop} demoInvalid />
-          <MaterialSelect label="Housing material" testid="sg-select" value="Aluminum 6061" onChange={noop} />
+          <MaterialSelect label="Housing material" testid="sg-select" part="housing" value="Aluminum 6061" onChange={noop} />
           <Segmented label="Drawing" value="2d" onChange={noop} options={[{ value: '2d', label: '2D', testid: 'sg-2d' }, { value: '3d', label: '3D', testid: 'sg-3d' }]} />
         </div>
       </section>

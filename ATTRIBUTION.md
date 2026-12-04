@@ -17,6 +17,7 @@ Large parts of this code were written with Claude Code (Anthropic) from prompts 
 - Import robustness (2026-12-04): parser reports unreadable values (src/lib/cad.ts: problems, fileKind, IMPORT_ERRORS, skippedLine, skippedBanner, unreadableError); import popover warnings and the banner-import warning in src/App.tsx; mock CAD files in e2e/fixtures/cad/ with e2e tests for each (e2e/cad.spec.ts), and the new states added to e2e/layout.spec.ts and e2e/a11y.spec.ts.
 - Housing bore field (2026-12-04): "Housing bore Ø" number field in the toolbar (src/pages/Workspace.tsx, field-bore) in step with the bore handle; drawing label "Housing bore Ø 28 mm"; narrower number inputs (src/styles/app.css, NumberField is-wide); e2e test "D17" in e2e/workspace.spec.ts.
 - Favicon fix (2026-12-04): removed an XML comment containing "--" from public/favicon.svg (Firefox refused the file and showed no tab icon); Vitest check in tests/brand.test.ts that the SVG is well-formed.
+- Materials (2026-12-04): D18 per-part material lists (catalog.json `parts`, `housingFit`, `shaftNote`; 4140 alloy steel, gray cast iron, PETG added) and material-aware mounting notes (`mountingNotes` in src/content/copy.ts) on cards and Compare; tests/materials.test.ts; the layout check visits an aluminum shaft with a PETG housing.
 - Drawing labels (2026-12-04): dimension lines are drawn before their labels, so the longer "Housing bore Ø" label no longer has the outside-Ø line running through it; the settings/3D tooltip test gets a 90 s budget (it ran close to the 30 s default).
 
 ### Earlier prototype (before Dec 4)
@@ -29,7 +30,7 @@ The first prototype (replaced during the Dec 4 build) was generated with Claude 
 <!-- Team: replace items 3 and 4 with the exact prompt text from the chat, as the course requires exact prompts for non-code AI use. -->
 
 ## AI use outside code
-Planning (requirements review, style guide, screen list, build plan) used Claude (claude.ai) with the prompts recorded in docs/decision-log-and-ai-use.md. All design decisions were made by the team (decision log D1–D16).
+Planning (requirements review, style guide, screen list, build plan) used Claude (claude.ai) with the prompts recorded in docs/decision-log-and-ai-use.md. All design decisions were made by the team (decision log D1–D18).
 - Style-guide enforcement (eslint-rules/style-tokens.js, .stylelintrc.json, src/styles/tokens.css, tokens.manifest.ts, token.ts, display.ts, src/ui/icons.ts, tests/tokens.test.ts, tests/lint-rules.test.ts, tests/display.test.ts) was written with Claude (claude.ai) and tested before handoff. `.stylelintrc.json` was missing from the starter zip and was recreated by Claude Code from the repo setup plan (removed after the build; in git history).
 - docs/ (style guide, screen list, requirements review, decision log; also a build plan and repo setup plan, removed after the build and kept in git history) was drafted with Claude from the team's research and requirements.
 

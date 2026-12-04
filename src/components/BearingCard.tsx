@@ -17,6 +17,8 @@ export interface CardProps {
   tried: boolean
   isNew: boolean
   load: number | null
+  /** Mounting notes for the current shaft and housing materials (D18); the first sizes the housing bore. */
+  notes: string[]
   inCompare: boolean
   compareFull: boolean
   dragging?: boolean
@@ -83,7 +85,11 @@ export function BearingCard(p: CardProps) {
           <Tooltip
             text={
               <>
-                <span className="tip-line">Bore housing to {num(b.D)} mm for a light press fit</span>
+                {p.notes.map((n) => (
+                  <span className="tip-line" key={n}>
+                    {n}
+                  </span>
+                ))}
                 <span className="tip-line">
                   Load rating {b.Cr} kN{m.estimate ? '; mass estimated from size' : ''}
                 </span>

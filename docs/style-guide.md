@@ -71,7 +71,7 @@ All text and background pairs were checked for contrast.
 | `--color-line-strong` | #2B3A47 | Part outlines (shaft, housing, bearing rings), current-bore marker on the chart |
 
 ### 2.8 Material swatches (data, not tokens)
-The 9 colors in `catalog.json > materials[].color` (for example carbon steel #8A949E and brass #C9A44C) may appear **only as fills of shaft and housing in the 2D drawing and the 3D scene**, and in the swatch dot next to each option in the material select. They are read from the data file at runtime and never typed into code. Lint allows hex values only in `tokens.css` and `catalog.json`. (R3 materials; realism of the 3D view)
+The 12 colors (v1.9; was 9) in `catalog.json > materials[].color` (for example carbon steel #8A949E and brass #C9A44C) may appear **only as fills of shaft and housing in the 2D drawing and the 3D scene**, and in the swatch dot next to each option in the material select. They are read from the data file at runtime and never typed into code. Lint allows hex values only in `tokens.css` and `catalog.json`. (R3 materials; realism of the 3D view)
 
 ### 2.9 Fixed rules
 - Text color pairs (all computed):
@@ -250,6 +250,7 @@ Every component supports: default, hover, focus-visible (2 px `--color-primary` 
 
 ### 8.3 Select (materials)
 Same box as the number field, with ChevronDown. Each option has a 12 px swatch dot (material color, the allowed data use) followed by its name. The native `<select>` is styled for accessibility and speed.
+- **Lists per part (v1.9, D18):** each select lists only the materials `catalog.json` marks for that part (`parts`). Shaft: carbon steel, 4140 alloy steel, stainless steel 304, aluminum 7075, titanium Ti-6Al-4V. Housing: carbon steel, stainless steel 304, aluminum 6061, aluminum 7075, gray cast iron, brass, acetal (Delrin), nylon 6/6, PLA and PETG (3D printed, solid). A saved material not offered for its part falls back to the default.
 
 ### 8.4 Segmented control (2D/3D, view presets)
 Track `bg-sunken`, 2 px inner padding, `radius-sm`. Segments are 28 px tall and use `--type-label`. Selected = tonal (primary-light bg, primary text); unselected = text-muted. Arrow keys move the selection (radio-group pattern).
@@ -268,7 +269,12 @@ Track `bg-sunken`, 2 px inner padding, `radius-sm`. Segments are 28 px tall and 
 - **Row 1:** ID in `--type-num-md` ("6001"); Type pill; Information (icon button) and Copy (icon button).
 - **Row 2:** dimensions as "12 × 28 × 8 mm" (`--type-num-sm`, muted), then "5.6 kN" (tooltip "Load rating") and "20.5 g (est.)" or "37.0 g".
 - **Row 3, only when shown:** a reason line or a load line.
-- **Information tooltip** (hover or focus): the mounting note "Bore housing to 28 mm for a light press fit" (B3, I3); after Try, the shoulder check; and "NSK sells through distributors such as RS and McMaster-Carr."
+- **Information tooltip** (hover or focus): the mounting notes (B3, I3; v1.9 material-aware, D18), one line each; the load rating line; after Try, the shoulder check; and "NSK sells through distributors such as RS and McMaster-Carr." The notes follow the housing material (`housingFit`) and the shaft material (`shaftNote`); the same lines show on Compare.
+  - Steel, stainless or gray cast iron housing: "Bore housing to 28 mm for a light press fit".
+  - Aluminum or brass housing: that line, then "Aluminum expands more than the bearing when warm: fit slightly tighter or add a retaining ring" ("Brass …" for brass).
+  - Acetal or nylon housing: the bore line, then "Plastic creeps and loosens over time: add a retaining lip or adhesive".
+  - PLA or PETG (printed) housing: "Print the bore at 28 mm, then test the fit", then "Printed plastic creeps and loosens over time: add a retaining lip or adhesive".
+  - Aluminum 7075 shaft adds "Aluminum shaft: the bearing seat wears, so keep loads light or add a steel sleeve"; titanium shaft adds "Titanium shaft: grease the seat before pressing to stop galling".
 - **Row 4:** Try (secondary), View catalog page (ghost + Launch), Add to compare (tonal icon-only Compare button; tooltip "Add to compare" / "Remove from compare").
 - v1.2 (copy reduction, team request): the mounting note, shoulder check and buying note moved from visible rows into the Information tooltip; "Load rating" moved into a tooltip.
 
@@ -385,7 +391,7 @@ Info: primary-light background with Information icon and text. Warning: conflict
 - No exclamation marks, no "simply" or "just", no jargon without a tooltip, and no message longer than one line.
 
 ## 12. 3D scene (R5; also see the look reference artifact in Step 3)
-- Clear color `--color-bg-app` (read from CSS at runtime). Shaft and housing use the material swatch colors. Metals (steel, stainless, aluminum, titanium, brass) use metalness 0.6 and roughness 0.4; plastics (acetal, nylon, PLA) use metalness 0 and roughness 0.7.
+- Clear color `--color-bg-app` (read from CSS at runtime). Shaft and housing use the material swatch colors. Metals (steels, cast iron, aluminum, titanium, brass) use metalness 0.6 and roughness 0.4; plastics (acetal, nylon, PLA, PETG) use metalness 0 and roughness 0.7.
 - Bearing rings: stainless steel from the catalog data, whether or not the bearing fits (D12; Drawing settings can switch to a status tint or full status color). The overlap with the housing is a **solid** conflict-amber volume with plain conflict cut faces, drawn with a polygon offset so it never flickers against the faces it shares with the outer ring and the housing bore. While the mouse is on it, it glows softly toward `--color-conflict-light` (emissive 0.1–0.5) over `--dur-pulse`; steady 0.3 with reduced motion. Other cut faces use the section hatch in `--color-line`.
 - The axis widget is monochrome: `--color-line-strong` lines with X, Y and Z text labels. CAD's usual red/green/blue would add three colors outside the palette. (TD default; we can revisit in Step 3)
 - Zoom (v1.5): our own wheel handler instead of OrbitControls' (which moves a fixed 5% per wheel event whatever the scroll amount, and only toward the center). Zoom is proportional to the scroll amount, trackpad pinch works, it zooms toward the point under the cursor, and the distance is limited to 0.6× to 8× the scene size.
@@ -436,6 +442,7 @@ A small, out-of-the-way panel for adjusting how the 2D and 3D drawings look. It'
 - **Tests:** every default equals this table; every value is clamped to its range; a corrupt saved value falls back to the default.
 
 ## 15. Change log
+- v1.9 (Dec 4): D18 materials: separate shaft and housing lists, 3 new materials (4140 alloy steel, gray cast iron, PETG), 12 swatches (§2.8, §8.3); material-aware mounting notes on cards and Compare (§8.6); a multi-line reason or note keeps its icon on the first line.
 - v1.8 (Dec 4): D17 Housing bore Ø number field in the toolbar (§4, §8.2); dimension label "Housing bore Ø 28 mm" (§9); narrower number inputs so the toolbar stays one row at 1280.
 - v1.7 (Dec 4): import error states and the unreadable-value warning (§8.13, §10).
 - v1.6 (Dec 4): D15 CAD import/export (§8.13, Export icon, 18 icons); D16 sample bearing in Drawing settings (§16); app mark and favicon (§7.1); screen-reader rules (§13); containment rule and check (§4); fix panel margin 16 on all sides; Load help copy; Styles link only with ?debug; "Copy NSK ID"; all 7 preset views shown, no overflow menu (§12).

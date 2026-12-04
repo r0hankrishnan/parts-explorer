@@ -8,7 +8,7 @@ Front-end only (Vite + React 18 + TypeScript + three.js + Vitest). Deployed to G
 - docs/style-guide.md: every visual value, component state and line of copy
 - docs/screen-list.md: screens S1–S4, every state, data-testid names
 - docs/glossary.md: bearing terms (tooltips come from here)
-- docs/decision-log-and-ai-use.md: why things are the way they are (D1–D17), and the AI prompts
+- docs/decision-log-and-ai-use.md: why things are the way they are (D1–D18), and the AI prompts
 - docs/click-checks.md: the by-hand demo checklist
 If a request conflicts with these docs, stop and say so. Don't silently pick one.
 

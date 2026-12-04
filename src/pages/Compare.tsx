@@ -1,7 +1,8 @@
 // S2 Compare (#compare): up to 3 bearings side by side, each with a small section drawn at the same scale.
 import { Pill } from '../components/Pill'
 import { Tooltip } from '../components/Tooltip'
-import { bearingById, shortType, type Bearing } from '../lib/catalog'
+import { bearingById, materialByName, shortType, type Bearing } from '../lib/catalog'
+import { mountingNotes } from '../content/copy'
 import { fitReasons, fits } from '../lib/fit'
 import { dims, grams, num } from '../lib/format'
 import { bearingMass } from '../lib/weight'
@@ -79,7 +80,11 @@ export function Compare({ s, dispatch }: { s: State; dispatch: (a: Action) => vo
                   ))}
                 <p className="card-note t-small">
                   <Information size={16} aria-hidden="true" />
-                  Bore housing to {num(b.D)} mm for a light press fit
+                  <span className="reason-lines">
+                    {mountingNotes(b, materialByName(s.shaftMat), materialByName(s.housingMat)).map((n) => (
+                      <span key={n}>{n}</span>
+                    ))}
+                  </span>
                 </p>
                 <div className="card-row card-actions">
                   <a className="btn btn-primary" data-testid={`cmp-link-${b.id}`} href={b.link} target="_blank" rel="noopener noreferrer">

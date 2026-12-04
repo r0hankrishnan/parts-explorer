@@ -119,8 +119,8 @@ export function Workspace({ s, dispatch, settingsOpen, onCloseSettings }: Props)
           help={<Help term="Width" placement="bottom" />}
           onCommit={(v) => v !== null && applyChange({ width: v })}
         />
-        <MaterialSelect label="Shaft material" testid="select-shaft-mat" value={s.shaftMat} onChange={(name) => dispatch({ type: 'material', part: 'shaft', name })} />
-        <MaterialSelect label="Housing material" testid="select-housing-mat" value={s.housingMat} onChange={(name) => dispatch({ type: 'material', part: 'housing', name })} />
+        <MaterialSelect label="Shaft material" testid="select-shaft-mat" part="shaft" value={s.shaftMat} onChange={(name) => dispatch({ type: 'material', part: 'shaft', name })} />
+        <MaterialSelect label="Housing material" testid="select-housing-mat" part="housing" value={s.housingMat} onChange={(name) => dispatch({ type: 'material', part: 'housing', name })} />
         <NumberField
           label="Load"
           testid="field-load"
@@ -255,6 +255,8 @@ export function Workspace({ s, dispatch, settingsOpen, onCloseSettings }: Props)
           tried={s.tried}
           newIds={fresh}
           load={s.load}
+          shaftMat={shaftMat}
+          housingMat={housingMat}
           compare={s.compare}
           compareFull={s.compare.length >= MAX_COMPARE}
           dragging={cardDrag.drag?.id ?? null}

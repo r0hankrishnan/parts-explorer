@@ -1,14 +1,17 @@
 {
   "materials": [
-    { "name": "Carbon steel", "density": 7.85, "color": "#8A949E" },
-    { "name": "Stainless steel 304", "density": 7.93, "color": "#AEB8C0" },
-    { "name": "Aluminum 6061", "density": 2.7, "color": "#C4CBD2" },
-    { "name": "Aluminum 7075", "density": 2.8, "color": "#B7BFC7" },
-    { "name": "Titanium Ti-6Al-4V", "density": 4.43, "color": "#8E97A6" },
-    { "name": "Brass", "density": 8.5, "color": "#C9A44C" },
-    { "name": "Acetal (Delrin)", "density": 1.41, "color": "#E8E6DF" },
-    { "name": "Nylon 6/6", "density": 1.14, "color": "#F0EBDD" },
-    { "name": "PLA, 3D printed, solid", "density": 1.24, "color": "#C7D3E3" }
+    { "name": "Carbon steel", "density": 7.85, "color": "#8A949E", "parts": ["shaft", "housing"], "housingFit": "standard" },
+    { "name": "4140 alloy steel", "density": 7.85, "color": "#7D8790", "parts": ["shaft"] },
+    { "name": "Stainless steel 304", "density": 7.93, "color": "#AEB8C0", "parts": ["shaft", "housing"], "housingFit": "standard" },
+    { "name": "Aluminum 6061", "density": 2.7, "color": "#C4CBD2", "parts": ["housing"], "housingFit": "expands" },
+    { "name": "Aluminum 7075", "density": 2.8, "color": "#B7BFC7", "parts": ["shaft", "housing"], "housingFit": "expands", "shaftNote": "soft" },
+    { "name": "Gray cast iron", "density": 7.2, "color": "#6E767D", "parts": ["housing"], "housingFit": "standard" },
+    { "name": "Titanium Ti-6Al-4V", "density": 4.43, "color": "#8E97A6", "parts": ["shaft"], "shaftNote": "galls" },
+    { "name": "Brass", "density": 8.5, "color": "#C9A44C", "parts": ["housing"], "housingFit": "expands" },
+    { "name": "Acetal (Delrin)", "density": 1.41, "color": "#E8E6DF", "parts": ["housing"], "housingFit": "creeps" },
+    { "name": "Nylon 6/6", "density": 1.14, "color": "#F0EBDD", "parts": ["housing"], "housingFit": "creeps" },
+    { "name": "PLA, 3D printed, solid", "density": 1.24, "color": "#C7D3E3", "parts": ["housing"], "housingFit": "printed" },
+    { "name": "PETG, 3D printed, solid", "density": 1.27, "color": "#CFDDE0", "parts": ["housing"], "housingFit": "printed" }
   ],
   "bearings": [
     { "id": "6001", "type": "Deep groove ball", "d": 12, "D": 28, "B": 8, "Cr": 5.6, "source": "NSK catalog", "link": "https://www.oss.nsk.com/6001-dgbb-sr.html" },

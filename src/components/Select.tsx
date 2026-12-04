@@ -1,11 +1,13 @@
 // Select (style guide §8.3): native <select> for speed and accessibility, swatch dot + ChevronDown.
 import { useId } from 'react'
-import { MATERIALS } from '../lib/catalog'
+import { materialsFor, type Part } from '../lib/catalog'
 import { ChevronDown } from '../ui/icons'
 
-export function MaterialSelect({ label, testid, value, onChange }: { label: string; testid: string; value: string; onChange: (v: string) => void }) {
+export function MaterialSelect({ label, testid, part, value, onChange }: { label: string; testid: string; part: Part; value: string; onChange: (v: string) => void }) {
   const id = useId()
-  const mat = MATERIALS.find((m) => m.name === value)
+  // Each part lists only the materials that make sense for it (D18).
+  const options = materialsFor(part)
+  const mat = options.find((m) => m.name === value)
   return (
     <div className="field">
       <label className="field-label t-body" htmlFor={id}>
@@ -15,7 +17,7 @@ export function MaterialSelect({ label, testid, value, onChange }: { label: stri
         {/* Material swatch: catalog data (style guide §2.8) */}
         <span className="swatch" style={{ backgroundColor: mat?.color }} aria-hidden="true" />
         <select id={id} data-testid={testid} value={value} onChange={(e) => onChange(e.target.value)}>
-          {MATERIALS.map((m) => (
+          {options.map((m) => (
             <option key={m.name} value={m.name}>
               {m.name}
             </option>

@@ -107,6 +107,10 @@ for (const width of [1024, 1280, 1920]) {
     await page.getByTestId('ds-axisWidget').selectOption('rgb')
     await check('settings 3D with sample')
     await page.getByTestId('settings-close').click()
+    // D18: the longest housing option, and three mounting notes per bearing on Compare.
+    await page.getByTestId('select-shaft-mat').selectOption('Aluminum 7075')
+    await page.getByTestId('select-housing-mat').selectOption('PETG, 3D printed, solid')
+    await check('aluminum shaft, printed housing')
     await page.getByTestId('cmp-6001').click()
     await page.getByTestId('cmp-6201').click()
     await page.goto('/#compare')

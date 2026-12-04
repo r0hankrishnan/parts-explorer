@@ -1,6 +1,6 @@
 // Workspace state: one reducer, saved to localStorage under a versioned key (G6, S1.18).
 // The reducer is pure (tested in tests/store.test.ts); React glue is in useStore.ts.
-import { bearingById, bearingsForShaft, DEFAULT_HOUSING_MATERIAL, DEFAULT_SHAFT_MATERIAL, MATERIALS, SHAFT_SIZES } from '../lib/catalog'
+import { bearingById, bearingsForShaft, DEFAULT_HOUSING_MATERIAL, DEFAULT_SHAFT_MATERIAL, allowedFor, SHAFT_SIZES } from '../lib/catalog'
 import { fits, minFix } from '../lib/fit'
 import { clampBore, clampWidth } from '../lib/housing'
 import { assembly, type Weights } from '../lib/weight'
@@ -87,7 +87,7 @@ export function reducer(s: State, a: Action): State {
     case 'dragEnd':
       return s.hint ? { ...s, hint: false } : s
     case 'material':
-      return MATERIALS.some((m) => m.name === a.name) ? { ...s, [a.part === 'shaft' ? 'shaftMat' : 'housingMat']: a.name } : s
+      return allowedFor(a.part, a.name) ? { ...s, [a.part === 'shaft' ? 'shaftMat' : 'housingMat']: a.name } : s
     case 'load':
       return { ...s, load: a.load !== null && finite(a.load) && a.load > 0 ? a.load : null }
     case 'try': {
@@ -134,8 +134,9 @@ export function parseSaved(raw: string | null): State | null | 'empty' {
     if (!finite(s.shaft) || s.shaft <= 0 || !finite(s.bore) || !finite(s.width)) return null
     s.bore = clampBore(Math.round(s.bore), s.shaft)
     s.width = clampWidth(Math.round(s.width))
-    if (!MATERIALS.some((m) => m.name === s.shaftMat)) s.shaftMat = DEFAULTS.shaftMat
-    if (!MATERIALS.some((m) => m.name === s.housingMat)) s.housingMat = DEFAULTS.housingMat
+    // A saved material that isn't offered for that part any more (e.g. a PLA shaft before D18) falls back to the default.
+    if (!allowedFor('shaft', s.shaftMat)) s.shaftMat = DEFAULTS.shaftMat
+    if (!allowedFor('housing', s.housingMat)) s.housingMat = DEFAULTS.housingMat
     if (!Array.isArray(s.compare)) s.compare = []
     s.compare = s.compare.filter((id) => typeof id === 'string' && bearingById(id)).slice(0, MAX_COMPARE)
     if (s.tried && bearingById(s.tried)?.d !== s.shaft) s.tried = null

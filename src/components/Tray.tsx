@@ -3,7 +3,8 @@ import { useEffect, useState, type PointerEvent as RPointerEvent } from 'react'
 import { type List } from '../lib/fit'
 import { type ShaftStatus } from '../lib/shaft'
 import { type Change } from '../lib/fit'
-import { article, changeLabel, countText } from '../content/copy'
+import { article, changeLabel, countText, mountingNotes } from '../content/copy'
+import { type Material } from '../lib/catalog'
 import { BearingCard } from './BearingCard'
 import { Button } from './Button'
 import { Help } from './Help'
@@ -15,6 +16,9 @@ interface Props {
   tried: string | null
   newIds: string[]
   load: number | null
+  /** Shaft and housing materials: they change each card's mounting notes (D18). */
+  shaftMat: Material
+  housingMat: Material
   compare: string[]
   compareFull: boolean
   dragging: string | null
@@ -47,6 +51,7 @@ export function Tray(p: Props) {
       tried={p.tried === r.bearing.id}
       isNew={p.newIds.includes(r.bearing.id)}
       load={p.load}
+      notes={mountingNotes(r.bearing, p.shaftMat, p.housingMat)}
       inCompare={p.compare.includes(r.bearing.id)}
       compareFull={p.compareFull}
       dragging={p.dragging === r.bearing.id}

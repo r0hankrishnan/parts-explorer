@@ -35,8 +35,8 @@ Any unknown hash (`#foo`) goes to `#/`. Hash routes keep refreshes working on Gi
 | Shaft field | `field-shaft` | Shaft diameter; any number (R8). Shaft change clears the tried bearing. | R3, R8, D3 |
 | Housing bore Ø field | `field-bore` | Housing bore, whole mm, shaft + 2 to 80 mm; synced with the bore handle; same change as a drag | R4, D17 |
 | Width field | `field-width` | Axial space, 4–25 mm; synced with the width handle | R3, R4, D4 |
-| Shaft material select | `select-shaft-mat` | 9 materials; default carbon steel | R3 |
-| Housing material select | `select-housing-mat` | 9 materials; default aluminum 6061 | R3 |
+| Shaft material select | `select-shaft-mat` | 5 metals (D18); default carbon steel | R3, D18 |
+| Housing material select | `select-housing-mat` | 10 materials incl. cast iron and printed plastics (D18); default aluminum 6061 | R3, D18 |
 | Load field (optional) | `field-load` | Radial load in kN; blank means no check | G3, B1 |
 | 2D/3D segmented control | `view-2d`, `view-3d` | Switches the drawing area | R4, R5 |
 | View presets (3D only) | `cam-iso`, `cam-front`, `cam-right`, `cam-top`, `cam-bottom`, `cam-back`, `cam-left`, all in one segmented control; none selected after a manual orbit or zoom, and clicking one always moves the camera back | Moves the camera in 0.4 s | R5 |

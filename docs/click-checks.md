@@ -23,4 +23,5 @@ Run `npm run dev` and open http://localhost:5173/ (add `?debug` for the drag and
 12. Settings: one view's settings at a time; with nothing chosen a sample bearing shows the effect of each setting.
 13. Add 6001 and 6201 to Compare, open Compare: same-scale sections side by side.
 14. Keyboard only: Tab once reaches "Skip to bearing list"; menus open with Enter and close with Esc. VoiceOver (Cmd+F5) reads the chosen bearing's result.
-15. Reload: your setup is restored. Reset › Reset returns to the first run. The tab shows the bearing mark (also in Firefox).
+15. Materials (D18): the Shaft list has 5 metals, the Housing list 10 materials. Housing PLA, shaft titanium: 6001's ⓘ reads "Print the bore at 28 mm, then test the fit", the creep line and the titanium line; Compare shows the same notes.
+16. Reload: your setup is restored. Reset › Reset returns to the first run. The tab shows the bearing mark (also in Firefox).

@@ -23,6 +23,6 @@ npm run build && npm run preview   # production build at http://localhost:4173
 ## Docs
 - `docs/requirements.md` and `docs/requirements-trace.md`: what the app must do, and the test that proves each line
 - `docs/style-guide.md`, `docs/screen-list.md`, `docs/glossary.md`: how it looks, every screen and state, the bearing terms
-- `docs/decision-log-and-ai-use.md`: design decisions D1–D17 and the AI prompts
+- `docs/decision-log-and-ai-use.md`: design decisions D1–D18 and the AI prompts
 - `docs/click-checks.md`: the by-hand demo checklist
 - `ATTRIBUTION.md`: AI use and data credits

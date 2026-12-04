@@ -72,7 +72,7 @@ Tests: Vitest checks the list for at least three bore values, using the same fit
 ## Gaps resolved by default (recorded so we can defend them)
 | # | Gap | Decision | Source |
 |---|---|---|---|
-| G1 | A 28 mm bearing "fits" a 34 mm hole but would be loose | The drag sets the *space* for the bearing. The mounting note says "Bore housing to [D] mm for a light press fit" (v1.5 wording). Weights use the dragged bore, as R3 and R6 require. | I3, B3, NSK fits page |
+| G1 | A 28 mm bearing "fits" a 34 mm hole but would be loose | The drag sets the *space* for the bearing. The mounting note says "Bore housing to [D] mm for a light press fit" (v1.5 wording), plus what the shaft and housing materials change (D18). Weights use the dragged bore, as R3 and R6 require. | I3, B3, NSK fits page |
 | G2 | Hidden constraints (da_min, Da_max, r_min) exist only on 38 of 50 bearings, and the app doesn't model shoulders | Shown as advisory check lines; they never change fit counts | B2, I3 |
 | G3 | Optional load not in requirements | Optional radial-load field. If Cr < load: "Rated 5.6 kN, below your 8 kN load" and, once chosen, a load panel with stronger bearings (D14). Advisory; no life calculation. | B1, I1, I3 |
 | G4 | Chart and Compare not in requirements | Keep both (chart = SC "3 mm more"; Compare already built). These are the first things cut if we fall behind. | WF 5–6, SC |
