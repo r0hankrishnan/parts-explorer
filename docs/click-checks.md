@@ -99,3 +99,12 @@ Team request: less text across the app; longer explanations behind Carbon icons 
 3. Hover the "5.6 kN" value: tooltip "Load rating".
 4. Click the Compare icon on 3 cards: it shows pressed; the 4th is disabled with "Compare holds 3. Remove one first."
 5. Try 6001: Weights shows +20.5 g only on Bearing and Assembly; Shaft and Housing show no delta.
+
+## Follow-up: hover preview (D11) and Settings state (style guide v1.3)
+On http://localhost:5173/?debug with the 12 / 28 / 10 example:
+1. Hover the 6301 card for a moment: a dashed amber ghost of 6301 appears in the drawing; move off the card and it goes away. Moving quickly down the list doesn't flicker.
+2. Try 6001, then hover 6201: the ghost replaces 6001 while hovered, the fix panel doesn't appear and Weights don't change; leave the card and 6001 is back.
+3. Switch to 3D and hover a card: the bearing appears in the cutaway.
+4. Tab to a card's Try button: the same preview shows.
+5. Hover the Settings icon (top right): the tooltip "Drawing settings / Change how the 2D and 3D drawings look. Opens in place of the bearing list." is fully visible.
+6. Click it: the button turns tonal blue and reads "Editing drawing"; the tray is replaced by Drawing settings. Hover it: "Close drawing settings and show the bearing list". Click again: back to the tray.

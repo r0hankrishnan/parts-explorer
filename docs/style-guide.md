@@ -208,7 +208,7 @@ Decided by the team (see the decision log). Carbon was designed alongside IBM Pl
 | Add | (new) | Number field stepper + |
 | Subtract | (new) | Number field stepper − |
 | ChevronDown | (new) | Select fields |
-| Settings | (new, D9) | Top bar: opens the Drawing settings panel (icon-only, tooltip "Drawing settings") |
+| Settings | (new, D9) | Top bar: opens the Drawing settings panel. Icon-only when closed, tooltip "Drawing settings" / "Change how the 2D and 3D drawings look. Opens in place of the bearing list." While open it is pressed (tonal: primary-light fill, primary border and text) and reads "Editing drawing"; tooltip "Close drawing settings and show the bearing list". (v1.3) |
 
 Rules:
 - Size 16 in text, pills, cards and buttons with labels; size 20 for icon-only toolbar buttons. Color is always `currentColor`.
@@ -261,7 +261,7 @@ Track `bg-sunken`, 2 px inner padding, `radius-sm`. Segments are 28 px tall and 
 
 | State | Treatment |
 |---|---|
-| Hover | border-strong |
+| Hover | border-strong; after 150 ms the bearing is previewed in the drawing (D11, §9) |
 | Tried / selected | 2 px primary border |
 | Newly unlocked | 2 px fit border + "New" pill (cleared on the next change to the drawing) |
 | Dragging | `--shadow-drag`, opacity 0.9, cursor grabbing |
@@ -326,6 +326,7 @@ Info: primary-light background with Information icon and text. Warning: conflict
   - **While dragging, the handle follows the cursor exactly** (R4: within 2 px). The *values* (readout, list, chart, weights) use the nearest whole mm. On release, the handle snaps to that whole mm. A snapped handle would lag up to ½ mm, which is about 4 px at 1920 px wide and breaks R4. ↑/↓ or ←/→ move 1 mm; Shift moves 5 mm. `role="slider"` with `aria-valuetext` "Housing bore 28 millimetres".
   - Bore range: shaft + 2 to 80 mm. Width range: 4 to 25 mm. (R4 "never smaller than the shaft"; the largest catalog D is 72)
 - **Dimension lines:** 1 px line with 6 px arrowheads. Labels in Mono 13 with a white backing: bore Ø, width and outside Ø. The outside Ø label turns into "Outside Ø 52 mm (grew)" while it's above 50. (R3 update)
+- **Preview (D11):** while a card is hovered (or its Try button focused) for 150 ms, that bearing is drawn as a ghost in place of the tried bearing: rings stroked 1.5 px with a 5-3 mm dash and no fill, balls unfilled, in fit or conflict color. No overlap hatch, conflict pill or fix panel. It disappears when the pointer leaves the card. In 3D the previewed bearing renders like a tried one.
 - **Drop target** (while dragging a card): the housing-bore area gets a primary-light fill and a 1.5 px dashed primary outline. (R4)
 - **Canvas:** surface background, `radius-md`, 1 px border-subtle, no grid.
 
@@ -369,6 +370,7 @@ Every color token with its name and hex; the 9 material swatches labeled "data";
 
 ## 16. Drawing settings panel (D9)
 A small, out-of-the-way panel for adjusting how the 2D and 3D drawings look. It's reached only from the Settings icon in the top bar.
+- **Settings icon state (v1.3):** while the panel is open, the top-bar Settings button is pressed (`aria-pressed`, tonal: primary-light fill, primary border and text) and shows the label "Editing drawing", so it's clear the left column is in drawing-edit mode. Its tooltip says what a click does (§7). Toolbar and top-bar tooltips open downward so the top bar never clips them.
 - **Layout:** while open, the panel **replaces the tray column** (same 384 px, same position). The drawing, weights and chart stay fully visible on the left, so every change shows while you move the control. No modal and no scrim. Close it with the Close icon or Esc; the tray comes back.
 - **What can change** (one table, `src/styles/display.ts`: key, default, min, max, step; defaults = this guide):
 
@@ -396,6 +398,7 @@ A small, out-of-the-way panel for adjusting how the 2D and 3D drawings look. It'
 - **Tests:** every default equals this table; every value is clamped to its range; a corrupt saved value falls back to the default.
 
 ## 15. Change log
+- v1.3 (Dec 4): D11 hover preview (dashed ghost, §8.6, §9); Settings button pressed state "Editing drawing" and explicit tooltips (§7, §16).
 - v1.2 (Dec 4): copy reduction (team request): card notes (mounting, shoulder, where to buy) behind an Information tooltip; "Load rating" label into a tooltip; Add to compare is an icon-only Compare button on cards; weights rows show no delta when unchanged.
 - v1.1 (Dec 4): D8 (3D cutaway closes in Right/Left views); D9 (Drawing settings panel, §16; Settings icon, 17 icons).
 - v1 (Dec 4): lucide → Carbon (team decision); added the material swatch category, motion, 2D drawing rules, content rules, state list, and 7 extra icons.

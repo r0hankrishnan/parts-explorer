@@ -24,6 +24,7 @@ import { tryBearing } from '../lib/tryBearing'
 import { MAX_COMPARE, newIds, weightsOf, type Action, type State } from '../state/store'
 
 export const SHAFT_MIN = 1
+const PREVIEW_DELAY_MS = 150
 export const SHAFT_MAX = 78
 
 interface Props {
@@ -35,6 +36,18 @@ interface Props {
 
 export function Workspace({ s, dispatch, settingsOpen, onCloseSettings }: Props) {
   const tried = bearingById(s.tried) ?? null
+  // D11 hover preview: hovering a card (or focusing its Try button) draws that bearing as a dashed ghost after 150 ms.
+  // It replaces the drawn bearing only while hovering; Try still commits. No fix panel or weight change for a preview.
+  const [previewId, setPreviewId] = useState<string | null>(null)
+  const previewTimer = useRef<number>()
+  const onPreview = (id: string | null) => {
+    window.clearTimeout(previewTimer.current)
+    if (id === null) setPreviewId(null)
+    else previewTimer.current = window.setTimeout(() => setPreviewId(id), PREVIEW_DELAY_MS)
+  }
+  const previewB = previewId && previewId !== s.tried ? (bearingById(previewId) ?? null) : null
+  const preview = previewB && previewB.d === s.shaft ? previewB : null
+  const shown = preview ?? tried
   const space = { shaft: s.shaft, bore: s.bore, width: s.width }
   const list = useMemo(() => listFor({ shaft: s.shaft, bore: s.bore, width: s.width }), [s.shaft, s.bore, s.width])
   const status = shaftStatus(s.shaft)
@@ -47,9 +60,9 @@ export function Workspace({ s, dispatch, settingsOpen, onCloseSettings }: Props)
   const scene = useMemo<Scene3D>(
     () => ({
       shaft: s.shaft, bore: s.bore, width: s.width, shaftMat, housingMat, steel: materialByName('Stainless steel 304'),
-      tried, fits: tried ? fitsFn(tried, { shaft: s.shaft, bore: s.bore, width: s.width }) : true,
+      tried: shown, fits: shown ? fitsFn(shown, { shaft: s.shaft, bore: s.bore, width: s.width }) : true,
     }),
-    [s.shaft, s.bore, s.width, shaftMat, housingMat, tried],
+    [s.shaft, s.bore, s.width, shaftMat, housingMat, shown],
   )
 
   // Fix panel can be dismissed; it comes back when the drawing or the tried bearing changes.
@@ -80,7 +93,7 @@ export function Workspace({ s, dispatch, settingsOpen, onCloseSettings }: Props)
           step={1}
           decimals={0}
           ruler
-          help={<Help term="Width" />}
+          help={<Help term="Width" placement="bottom" />}
           onCommit={(v) => v !== null && applyChange({ width: v })}
         />
         <MaterialSelect label="Shaft material" testid="select-shaft-mat" value={s.shaftMat} onChange={(name) => dispatch({ type: 'material', part: 'shaft', name })} />
@@ -96,7 +109,7 @@ export function Workspace({ s, dispatch, settingsOpen, onCloseSettings }: Props)
           decimals={1}
           optional
           placeholder="Optional"
-          help={<Help term="Load" />}
+          help={<Help term="Load" placement="bottom" />}
           onCommit={(v) => dispatch({ type: 'load', load: v })}
         />
         <Segmented label="Drawing" value={s.view} onChange={(view) => dispatch({ type: 'view', view })} options={[{ value: '2d', label: '2D', testid: 'view-2d' }, { value: '3d', label: '3D', testid: 'view-3d' }]} />
@@ -127,7 +140,8 @@ export function Workspace({ s, dispatch, settingsOpen, onCloseSettings }: Props)
                 width={s.width}
                 shaftColor={shaftMat.color}
                 housingColor={housingMat.color}
-                tried={tried}
+                tried={shown}
+                ghost={!!preview}
                 showReadout={s.hint}
                 dropActive={!!cardDrag.drag?.over}
                 onBore={(bore) => dispatch({ type: 'bore', bore })}
@@ -154,7 +168,7 @@ export function Workspace({ s, dispatch, settingsOpen, onCloseSettings }: Props)
               </div>
             )}
           </div>
-          {result?.fix && dismissed !== fixKey && (
+          {result?.fix && !preview && dismissed !== fixKey && (
             <FixPanel
               t={result}
               onApply={() => {
@@ -186,7 +200,11 @@ export function Workspace({ s, dispatch, settingsOpen, onCloseSettings }: Props)
           smallest={status.kind === 'standard' ? smallestChangeToFit(space) : null}
           onTry={(id) => dispatch({ type: 'try', id })}
           onCompare={(id) => dispatch({ type: 'compare', id })}
-          onGripDown={cardDrag.start}
+          onGripDown={(id, e) => {
+            onPreview(null)
+            cardDrag.start(id, e)
+          }}
+          onPreview={onPreview}
           onUseShaft={(n) => dispatch({ type: 'shaft', shaft: n })}
           onApplyChange={applyChange}
         />

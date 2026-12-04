@@ -100,12 +100,12 @@ export function NumberField(p: Props) {
           onKeyDown={onKeyDown}
         />
         <span className="unit t-num">{p.unit}</span>
-        <Tooltip text={`Decrease ${p.label.toLowerCase()}`}>
+        <Tooltip text={`Decrease ${p.label.toLowerCase()}`} placement="bottom">
           <button type="button" className="btn btn-ghost btn-icon btn-sm" tabIndex={-1} aria-label={`Decrease ${p.label.toLowerCase()}`} onClick={(e) => stepBy(-1, e.shiftKey)}>
             <Subtract size={16} aria-hidden="true" />
           </button>
         </Tooltip>
-        <Tooltip text={`Increase ${p.label.toLowerCase()}`}>
+        <Tooltip text={`Increase ${p.label.toLowerCase()}`} placement="bottom">
           <button type="button" className="btn btn-ghost btn-icon btn-sm" tabIndex={-1} aria-label={`Increase ${p.label.toLowerCase()}`} onClick={(e) => stepBy(1, e.shiftKey)}>
             <Add size={16} aria-hidden="true" />
           </button>

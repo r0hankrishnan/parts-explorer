@@ -17,6 +17,8 @@ export interface Drawing2DProps {
   shaftColor: string
   housingColor: string
   tried: Bearing | null
+  /** The bearing is a hover preview (D11): drawn as a dashed ghost. */
+  ghost?: boolean
   /** S1.0: show the bore readout until the first drag. */
   showReadout?: boolean
   /** A card is being dragged over the drawing (S1.14). */
@@ -188,7 +190,7 @@ export function Drawing2D(p: Drawing2DProps) {
             </>
           )}
 
-          {t && <TriedBearing b={t} ok={ok} bore={b} width={W} lowerSection={k.lowerHalf === 'section'} showBalls={k.showBalls === 'yes'} outlinePx={k.outlinePx} u={u} />}
+          {t && <TriedBearing ghost={!!p.ghost} b={t} ok={ok} bore={b} width={W} lowerSection={k.lowerHalf === 'section'} showBalls={k.showBalls === 'yes'} outlinePx={k.outlinePx} u={u} />}
 
           {k.dimensions === 'show' && (
             <g className="dims">
@@ -224,15 +226,16 @@ export function Drawing2D(p: Drawing2DProps) {
   )
 }
 
-function TriedBearing(props: { b: Bearing; ok: boolean; bore: number; width: number; lowerSection: boolean; showBalls: boolean; outlinePx: number; u: (px: number) => number }) {
+function TriedBearing(props: { ghost: boolean; b: Bearing; ok: boolean; bore: number; width: number; lowerSection: boolean; showBalls: boolean; outlinePx: number; u: (px: number) => number }) {
   const { b, ok, bore, width, u } = props
   const sh = bearingShape(b.d, b.D)
   const stroke = ok ? 'var(--color-fit)' : 'var(--color-conflict)'
   const fill = ok ? 'var(--color-fit-light)' : 'var(--color-conflict-light)'
-  const ring = { stroke, fill, strokeWidth: props.outlinePx, vectorEffect: NS } as const
+  const dash = props.ghost ? `${u(5)} ${u(3)}` : undefined
+  const ring = { stroke, fill: props.ghost ? 'none' : fill, strokeWidth: props.outlinePx, vectorEffect: NS, strokeDasharray: dash } as const
   const sides = props.lowerSection ? [-1, 1] : [-1]
   return (
-    <g data-testid="tried-bearing" data-fits={ok ? 'yes' : 'no'}>
+    <g data-testid={props.ghost ? 'preview-bearing' : 'tried-bearing'} data-fits={ok ? 'yes' : 'no'}>
       {sides.map((sg) => {
         const yIn = sg < 0 ? -(b.d / 2 + sh.t) : b.d / 2
         const yOut = sg < 0 ? -b.D / 2 : b.D / 2 - sh.t
@@ -240,7 +243,7 @@ function TriedBearing(props: { b: Bearing; ok: boolean; bore: number; width: num
           <g key={sg}>
             <rect x={-b.B / 2} y={yIn} width={b.B} height={sh.t} {...ring} />
             <rect x={-b.B / 2} y={yOut} width={b.B} height={sh.t} {...ring} />
-            {props.showBalls && <circle cx={0} cy={sg * sh.pitch} r={sh.ball} fill="var(--color-bg-surface)" stroke={stroke} strokeWidth={props.outlinePx} vectorEffect={NS} />}
+            {props.showBalls && <circle cx={0} cy={sg * sh.pitch} r={sh.ball} fill={props.ghost ? 'none' : 'var(--color-bg-surface)'} stroke={stroke} strokeWidth={props.outlinePx} vectorEffect={NS} strokeDasharray={dash} />}
             {!ok &&
               overlapRects(b, bore, width).map((r, i) => (
                 <rect key={i} className="overlap" x={r.x} y={sg < 0 ? r.y : -r.y - r.h} width={r.w} height={r.h} fill="url(#hatch-conflict)" stroke="var(--color-conflict)" strokeWidth={1} vectorEffect={NS} />

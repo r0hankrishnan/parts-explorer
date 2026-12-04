@@ -56,10 +56,24 @@ export default function App() {
             Compare
             <span className="badge" aria-hidden="true">{state.compare.length}</span>
           </a>
-          <Tooltip text="Drawing settings" placement="bottom">
+          <Tooltip
+            placement="bottom"
+            align="end"
+            text={
+              settingsOpen ? (
+                'Close drawing settings and show the bearing list'
+              ) : (
+                <>
+                  <span className="tip-title">Drawing settings</span>
+                  Change how the 2D and 3D drawings look. Opens in place of the bearing list.
+                </>
+              )
+            }
+          >
             <Button
               variant="ghost"
-              iconOnly
+              className="settings-toggle"
+              iconOnly={!settingsOpen}
               testid="nav-settings"
               aria-label="Drawing settings"
               aria-pressed={settingsOpen}
@@ -68,7 +82,9 @@ export default function App() {
                 setSettingsOpen(!settingsOpen)
                 if (route !== 'workspace') location.hash = '#/'
               }}
-            />
+            >
+              Editing drawing
+            </Button>
           </Tooltip>
           {confirmReset ? (
             <span className="confirm t-body" role="group" aria-label="Reset workspace?">

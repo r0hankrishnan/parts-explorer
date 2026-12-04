@@ -22,6 +22,7 @@ interface Props {
   onTry: (id: string) => void
   onCompare: (id: string) => void
   onGripDown: (id: string, e: RPointerEvent<HTMLButtonElement>) => void
+  onPreview: (id: string | null) => void
   onUseShaft: (n: number) => void
   onApplyChange: (c: Change) => void
 }
@@ -51,6 +52,7 @@ export function Tray(p: Props) {
       onTry={() => p.onTry(r.bearing.id)}
       onCompare={() => p.onCompare(r.bearing.id)}
       onGripDown={(e) => p.onGripDown(r.bearing.id, e)}
+      onPreview={(on) => p.onPreview(on ? r.bearing.id : null)}
     />
   )
   const byType = (t: string) => p.list.fits.filter((r) => r.bearing.type === t)

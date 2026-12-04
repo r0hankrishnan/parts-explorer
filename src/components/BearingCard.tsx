@@ -23,6 +23,8 @@ export interface CardProps {
   onTry: () => void
   onCompare: () => void
   onGripDown: (e: RPointerEvent<HTMLButtonElement>) => void
+  /** Hover (mouse) or focus on Try: preview the bearing in the drawing (D11). */
+  onPreview?: (on: boolean) => void
 }
 
 export function BearingCard(p: CardProps) {
@@ -44,7 +46,13 @@ export function BearingCard(p: CardProps) {
   const shoulder = shoulderLine(b)
   const cls = ['card', p.fits ? 'is-fit' : 'is-near', p.tried ? 'is-tried' : '', p.isNew && !p.tried ? 'is-new' : '', p.dragging ? 'is-dragging' : ''].filter(Boolean).join(' ')
   return (
-    <article className={cls} data-testid={`card-${b.id}`} aria-label={`${b.id}, ${p.fits ? 'fits' : "doesn't fit"}`}>
+    <article
+      className={cls}
+      data-testid={`card-${b.id}`}
+      aria-label={`${b.id}, ${p.fits ? 'fits' : "doesn't fit"}`}
+      onPointerEnter={(e) => e.pointerType === 'mouse' && p.onPreview?.(true)}
+      onPointerLeave={(e) => e.pointerType === 'mouse' && p.onPreview?.(false)}
+    >
       <div className="card-row card-head">
         <Tooltip text="Drag onto the drawing to try it">
           <button type="button" className="grip" data-testid={`grip-${b.id}`} aria-label={`Drag ${b.id} onto the drawing`} onPointerDown={p.onGripDown}>
@@ -110,7 +118,7 @@ export function BearingCard(p: CardProps) {
         </p>
       )}
       <div className="card-row card-actions">
-        <Button variant="secondary" testid={`try-${b.id}`} onClick={p.onTry} aria-label={`Try ${b.id}`}>
+        <Button variant="secondary" testid={`try-${b.id}`} onClick={p.onTry} aria-label={`Try ${b.id}`} onFocus={() => p.onPreview?.(true)} onBlur={() => p.onPreview?.(false)}>
           Try
         </Button>
         <a className="btn btn-ghost" data-testid={`link-${b.id}`} href={b.link} target="_blank" rel="noopener noreferrer">

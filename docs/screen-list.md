@@ -27,7 +27,7 @@ Any unknown hash (`#foo`) goes to `#/`. Hash routes keep refreshes working on Gi
 |---|---|---|---|
 | App title "Bearing Fit Explorer" | `app-title` | Page identity | R1 |
 | Compare (n) button | `nav-compare` | Opens S2; badge shows 0–3 | WF 6 |
-| Drawing settings (Settings icon) | `nav-settings` | Opens the Drawing settings panel in place of the tray (style guide §16) | D9 |
+| Drawing settings (Settings icon) | `nav-settings` | Opens the Drawing settings panel in place of the tray (style guide §16). Pressed (`aria-pressed=true`) with the label "Editing drawing" while open | D9 |
 | Reset button (Reset icon) | `reset` | Clears saved state and returns to the first-run state; asks first with an inline "Reset workspace? [Reset] [Cancel]" | G6 |
 | Shaft field | `field-shaft` | Shaft diameter; any number (R8). Shaft change clears the tried bearing. | R3, R8, D3 |
 | Width field | `field-width` | Axial space, 4–25 mm; synced with the width handle | R3, R4, D4 |
@@ -42,6 +42,7 @@ Any unknown hash (`#foo`) goes to `#/`. Hash routes keep refreshes working on Gi
 | Width handle | `handle-width` | Drag left and right or use arrow keys; sets the width | R4, D4 |
 | Drag readout | `readout` | "Bore 28 mm" next to the handle while dragging or focused | R4 |
 | Outside-diameter edge and label | `od-label` | True outside diameter; grows past bore 44 in the same frame; label "Outside Ø 52 mm (grew)" | R3, R4 |
+| Previewed bearing (2D) | `preview-bearing` | Dashed, unfilled ghost of the hovered card's bearing; replaces the tried bearing while shown; no pill or fix panel | D11 |
 | Tried bearing (2D) | `tried-bearing` | Teal if it fits; amber with the overlap hatched if not; conflict pill on the drawing | R6 |
 | Fix panel | `fix-panel` | Reason; "Fix: bore at least 32 mm"; housing 36.4 → 31.3 g; assembly → 121.6 g; fits 2 → 4; outside Ø stays 50 / grows to N; **Apply fix**; Close | R6 |
 | Drop target | `drop-target` | Highlights while a card is dragged over the drawing (2D **and** 3D); dropping = Try | R4, R6 |
@@ -86,6 +87,7 @@ Any unknown hash (`#foo`) goes to `#/`. Hash routes keep refreshes working on Gi
 | S1.18 | **Saved state unreadable** | Corrupt or old-version localStorage | Defaults + info banner "Couldn't restore your last session. Started fresh." | G6 |
 | S1.19 | Narrow window | < 1024 px | Page scrolls sideways; nothing reflows | SG §4 |
 | S1.21 | **Drawing settings open** | Settings icon | The panel replaces the tray column; the drawing, 3D view, weights and chart stay visible and update live; Esc or Close returns to the tray; settings persist apart from the workspace | D9 |
+| S1.22 | **Previewing** | Hover a card 150 ms (or focus its Try) | `preview-bearing` dashed ghost in 2D, bearing shown in 3D; fix panel hidden; weights unchanged; leaving the card restores the tried bearing | D11 |
 | S1.20 | Compare full | 4th add | Add button disabled + tooltip "Compare holds 3. Remove one first." | WF 6 |
 
 ## S2 Compare (`#compare`)
