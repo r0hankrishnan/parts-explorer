@@ -21,14 +21,12 @@ import { type Scene3D } from '../three/viewer'
 import { dims } from '../lib/format'
 import { listFor, smallestChangeToFit, type Change } from '../lib/fit'
 import { WIDTH_MAX, WIDTH_MIN } from '../lib/housing'
-import { shaftStatus } from '../lib/shaft'
+import { SHAFT_MAX, SHAFT_MIN, shaftStatus } from '../lib/shaft'
 import { tryBearing } from '../lib/tryBearing'
 import { Draggable } from '../ui/icons'
 import { MAX_COMPARE, newIds, weightsOf, type Action, type State } from '../state/store'
 
-export const SHAFT_MIN = 1
 const PREVIEW_DELAY_MS = 150
-export const SHAFT_MAX = 78
 
 interface Props {
   s: State
@@ -50,9 +48,15 @@ export function Workspace({ s, dispatch, settingsOpen, onCloseSettings }: Props)
   }
   const previewB = previewId && previewId !== s.tried ? (bearingById(previewId) ?? null) : null
   const preview = previewB && previewB.d === s.shaft ? previewB : null
-  const shown = preview ?? tried
   const space = { shaft: s.shaft, bore: s.bore, width: s.width }
   const list = useMemo(() => listFor({ shaft: s.shaft, bore: s.bore, width: s.width }), [s.shaft, s.bore, s.width])
+  // D16: while Drawing settings is open and nothing is chosen, draw a sample bearing (one that fits, or a near
+  // miss) so the bearing settings show their effect. It's display only: no weights, fix panel or announcement.
+  const [sampleKind, setSampleKind] = useState<'fit' | 'near'>('fit')
+  const sampleFit = list.fits[0]?.bearing ?? null
+  const sampleNear = list.near[0]?.bearing ?? null
+  const sample = settingsOpen && !tried ? (sampleKind === 'near' ? sampleNear ?? sampleFit : sampleFit ?? sampleNear) : null
+  const shown = preview ?? tried ?? sample
   const status = shaftStatus(s.shaft)
   const shaftMat = materialByName(s.shaftMat)
   const housingMat = materialByName(s.housingMat)
@@ -123,8 +127,12 @@ export function Workspace({ s, dispatch, settingsOpen, onCloseSettings }: Props)
           3D isn't available in this browser. The 2D drawing has everything.
         </Banner>
       )}
+      <h1 className="sr-only">Bearing fit workspace</h1>
       <div className="workspace">
-        <section className="panel drawing-panel area-draw" aria-label="Drawing">
+        <section className="panel drawing-panel area-draw" aria-labelledby="drawing-h">
+          <h2 className="sr-only" id="drawing-h">
+            Drawing
+          </h2>
           {s.hint && (
             <div className="hint t-small" data-testid="hint">
               <span><b>1</b>Set shaft</span>
@@ -145,6 +153,7 @@ export function Workspace({ s, dispatch, settingsOpen, onCloseSettings }: Props)
                 housingColor={housingMat.color}
                 tried={shown}
                 ghost={!!preview}
+                sample={!preview && !tried && !!sample}
                 showReadout={s.hint}
                 dropActive={!!cardDrag.drag?.over}
                 onBore={(bore) => dispatch({ type: 'bore', bore })}
@@ -165,9 +174,10 @@ export function Workspace({ s, dispatch, settingsOpen, onCloseSettings }: Props)
                     }}
                   />
                 </Suspense>
-                <div className="view3d-note">
-                  <Banner>Drag the housing wall in 2D</Banner>
-                </div>
+                {/* A standing hint, not a status: plain text, no icon (an ⓘ suggests a tooltip that isn't there). */}
+                <p className="view3d-note t-small" data-testid="view3d-note">
+                  Drag the housing wall in 2D
+                </p>
               </div>
             )}
           </div>
@@ -196,14 +206,20 @@ export function Workspace({ s, dispatch, settingsOpen, onCloseSettings }: Props)
               onClose={() => setDismissed(`load|${fixKey}|${s.load}`)}
             />
           )}
-          {result && result.fits && (
-            <p className="sr-only" aria-live="polite">
-              {result.bearing.id} fits
-            </p>
-          )}
+          {/* Always in the page so screen readers announce each change (an inserted live region often isn't read). */}
+          <p className="sr-only" aria-live="polite" data-testid="announce">
+            {result
+              ? `${result.bearing.id} ${result.fits ? 'fits' : `doesn't fit: ${result.reasons.join(', ')}`}${s.load !== null && result.bearing.Cr < s.load ? `. Rated ${result.bearing.Cr} kN, below your ${s.load} kN load` : ''}`
+              : ''}
+          </p>
         </section>
         {settingsOpen ? (
-          <DrawingSettings onClose={onCloseSettings} view={s.view} onView={(view) => dispatch({ type: 'view', view })} />
+          <DrawingSettings
+            onClose={onCloseSettings}
+            view={s.view}
+            onView={(view) => dispatch({ type: 'view', view })}
+            sample={sample ? { fitId: sampleFit?.id ?? null, nearId: sampleNear?.id ?? null, kind: sampleKind, onKind: setSampleKind } : null}
+          />
         ) : (
         <Tray
           list={list}

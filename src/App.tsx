@@ -7,9 +7,13 @@ import { useStore } from './state/useStore'
 import { DisplayContext } from './state/displayContext'
 import { loadDisplay, saveDisplay, type Display } from './styles/display'
 import { DebugOverlay } from './debug/DebugOverlay'
+import { DEBUG_ON } from './debug/debugBus'
 import { Banner } from './components/Banner'
 import { Button } from './components/Button'
 import { Tooltip } from './components/Tooltip'
+import { CadExport, CadImport } from './components/CadMenus'
+import { BrandMark } from './ui/BrandMark'
+import { bearingById } from './lib/catalog'
 import { Compare as CompareIcon, Reset, Settings } from './ui/icons'
 
 type Route = 'workspace' | 'compare' | 'styles'
@@ -46,11 +50,30 @@ export default function App() {
 
   return (
     <DisplayContext.Provider value={{ display, setDisplay }}>
+      {route === 'workspace' && (
+        <button type="button" className="skip-link" data-testid="skip-tray" onClick={() => document.getElementById('tray')?.focus()}>
+          Skip to bearing list
+        </button>
+      )}
       <header className="topbar">
         <a href="#/" className="t-title app-title" data-testid="app-title">
+          <BrandMark size={28} />
           Bearing Fit Explorer
         </a>
         <div className="topbar-actions">
+          <CadImport
+            current={{ shaft: state.shaft, bore: state.bore, width: state.width }}
+            onApply={(p) => {
+              // D15: shaft first (it clears the tried bearing), then the space as one change, then the bearing.
+              dispatch({ type: 'shaft', shaft: p.shaft })
+              dispatch({ type: 'changeStart' })
+              dispatch({ type: 'bore', bore: p.bore })
+              dispatch({ type: 'width', width: p.width })
+              if (p.bearingId) dispatch({ type: 'try', id: p.bearingId })
+              if (route !== 'workspace') location.hash = '#/'
+            }}
+          />
+          <CadExport space={{ shaft: state.shaft, bore: state.bore, width: state.width, bearing: bearingById(state.tried) ?? null }} />
           <a className="btn btn-ghost" href="#compare" data-testid="nav-compare" aria-label={`Compare, ${state.compare.length} of 3`}>
             <CompareIcon size={16} aria-hidden="true" />
             Compare
@@ -117,7 +140,8 @@ export default function App() {
       </main>
       <footer className="footer">
         <span>{route === 'styles' ? 'Size check only. Confirm load, speed and fits in the NSK catalog.' : ''}</span>
-        <a href="#styles">Styles</a>
+        {/* The Styles page (R2) stays at #styles for the course; the link shows only with ?debug, not to users. */}
+        {DEBUG_ON && <a href="#styles">Styles</a>}
       </footer>
       <DebugOverlay />
     </DisplayContext.Provider>

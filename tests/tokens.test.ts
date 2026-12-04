@@ -28,7 +28,7 @@ describe('style guide tokens', () => {
       for (const m of readFileSync(f, 'utf8').matchAll(/var\(--([\w-]+)/g)) if (!(m[1] in defined)) missing.push(`${f}: --${m[1]}`);
     expect(missing).toEqual([]);
   });
-  it('the icon registry exports exactly the 17 style-guide icons', () => {
+  it('the icon registry exports exactly the 18 style-guide icons', () => {
     const src = readFileSync('src/ui/icons.ts', 'utf8');
     const names = src.match(/\{([^}]+)\}/)![1].split(',').map(s => s.trim()).filter(Boolean);
     expect([...names].sort()).toEqual([...ICONS].sort());

@@ -61,7 +61,7 @@ export function Tray(p: Props) {
   const standard = p.status.kind === 'standard'
 
   return (
-    <aside className="panel tray" aria-label="Bearings">
+    <aside className="panel tray" aria-label="Bearings" id="tray" tabIndex={-1}>
       <div className="tray-head">
         <h2 className="t-heading panel-title">
           Bearings

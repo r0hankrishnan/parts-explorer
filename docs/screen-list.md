@@ -20,13 +20,16 @@ Any unknown hash (`#foo`) goes to `#/`. Hash routes keep refreshes working on Gi
 - Toolbar
 - Left column: the 2D/3D drawing, then a row with Weights and the Fits-vs-bore chart
 - Right column: the tray
-- Footer with the disclaimer and the Styles link
+- Footer with the disclaimer; the Styles link only with `?debug` (the #styles route always works)
 
 ### Elements
 | Element | testid | What it does | Satisfies |
 |---|---|---|---|
 | App title "Bearing Fit Explorer" | `app-title` | Page identity | R1 |
 | Compare (n) button | `nav-compare` | Opens S2; badge shows 0–3 | WF 6 |
+| Import from CAD | `nav-import` | Popover `import-panel`: drop zone, `import-choose` / `import-file`, summary `import-summary`, `import-apply`, `import-cancel`, `import-error` (style guide §8.13) | D15 |
+| Export to CAD | `nav-export` | Menu `export-menu`: `export-txt`, `export-csv`, `export-dxf` | D15 |
+| Skip link | `skip-tray` | "Skip to bearing list", first Tab stop on the workspace; focuses the tray | §13 |
 | Drawing settings (Settings icon) | `nav-settings` | Opens the Drawing settings panel in place of the tray (style guide §16). Pressed (`aria-pressed=true`) with the label "Editing drawing" while open. The panel's own 2D/3D toggle (`ds-view-2d`, `ds-view-3d`) shows one view's settings and switches the view | D9 |
 | Reset button (Reset icon) | `reset` | Clears saved state and returns to the first-run state; asks first with an inline "Reset workspace? [Reset] [Cancel]" | G6 |
 | Shaft field | `field-shaft` | Shaft diameter; any number (R8). Shaft change clears the tried bearing. | R3, R8, D3 |
@@ -35,7 +38,7 @@ Any unknown hash (`#foo`) goes to `#/`. Hash routes keep refreshes working on Gi
 | Housing material select | `select-housing-mat` | 9 materials; default aluminum 6061 | R3 |
 | Load field (optional) | `field-load` | Radial load in kN; blank means no check | G3, B1 |
 | 2D/3D segmented control | `view-2d`, `view-3d` | Switches the drawing area | R4, R5 |
-| View presets (3D only) | `cam-iso`, `cam-front`, `cam-right`, `cam-top`, plus overflow `cam-bottom`, `cam-back`, `cam-left` | Moves the camera in 0.4 s | R5 |
+| View presets (3D only) | `cam-iso`, `cam-front`, `cam-right`, `cam-top`, `cam-bottom`, `cam-back`, `cam-left`, all in one segmented control | Moves the camera in 0.4 s | R5 |
 | First-run hint strip | `hint` | "1 Set shaft", "2 Drag the housing wall", "3 Click a bearing to try it"; hides after the first drag; returns after Reset | SC, I1 |
 | 2D drawing (SVG, mm units) | `drawing-2d` | Half-section: shaft, housing, bearing, dimensions | R4 |
 | Bore handle | `handle-bore` | Drag up and down or use arrow keys; sets the housing bore; clamp shaft + 2 to 80 mm; snaps to 1 mm | R4 |
@@ -43,6 +46,7 @@ Any unknown hash (`#foo`) goes to `#/`. Hash routes keep refreshes working on Gi
 | Drag readout | `readout` | "Bore 28 mm" next to the handle while dragging or focused | R4 |
 | Outside-diameter edge and label | `od-label` | True outside diameter; grows past bore 44 in the same frame; label "Outside Ø 52 mm (grew)" | R3, R4 |
 | Previewed bearing (2D) | `preview-bearing` | Dashed, unfilled ghost of the hovered card's bearing; replaces the tried bearing while shown; no pill or fix panel | D11 |
+| Announcement (hidden) | `announce` | Polite live text for the chosen bearing's result and load | §13 |
 | Tried bearing (2D) | `tried-bearing` | Teal if it fits; amber with the overlap hatched if not; conflict pill on the drawing | R6 |
 | Load panel | `load-panel` | "6001: rated 5.6 kN, below your 8 kN load"; stronger bearings with the space each needs and **Use**; Close `load-close` | D14 |
 | Fix panel | `fix-panel` | Reason; "Fix: bore at least 32 mm"; housing 36.4 → 31.3 g; assembly → 121.6 g; fits 2 → 4; outside Ø stays 50 / grows to N; **Apply fix**; Close | R6 |
@@ -57,7 +61,7 @@ Any unknown hash (`#foo`) goes to `#/`. Hash routes keep refreshes working on Gi
 | Card body | `card-{id}` | Click chooses it (D13); a press that moves 5 px becomes a drag onto the drawing (R4). No grip | R4, D13 |
 | Card: Try | `try-{id}` | Draws it in the drawing and updates weights and the fix panel within 0.1 s | R6 |
 | Card: catalog link | `link-{id}` | Opens NSK in a new tab. Text is "View catalog page" for an exact page and **"View series page"** when the link is NSK's family page (8 of the original 12: 7001AW, 7201AW, 7301AW, 6800, 6000, 7000AW, 6200, 7300BW), so the TA isn't surprised. | R7 |
-| Card: Copy ID | `copy-{id}` | Copies "6001"; tooltip "Copied" / "Couldn't copy" | I1 (catalog ↔ CAD gap) |
+| Card: Copy ID | `copy-{id}` | Copies "6001"; tooltip "Copy ID" for ISO series numbers (6001), "Copy NSK ID" for NSK-suffixed IDs (7001AW); then "Copied" / "Couldn't copy" | I1 (catalog ↔ CAD gap) |
 | Card: Add to compare | `cmp-{id}` | Icon-only Compare button, tooltip "Add to compare"; adds to Compare (max 3) | WF 6 |
 | Card: notes | `info-{id}` | Information icon; tooltip with the mounting note, the shoulder check (after Try) and where to buy | B2, B3, I1 |
 | Glossary tooltips | `help-{term}` | One sentence each, from glossary.md | I1 |
@@ -89,6 +93,8 @@ Any unknown hash (`#foo`) goes to `#/`. Hash routes keep refreshes working on Gi
 | S1.19 | Narrow window | < 1024 px | Page scrolls sideways; nothing reflows | SG §4 |
 | S1.21 | **Drawing settings open** | Settings icon | The panel replaces the tray column; the drawing, 3D view, weights and chart stay visible and update live; Esc or Close returns to the tray; settings persist apart from the workspace | D9 |
 | S1.22 | **Previewing** | Hover a card 150 ms (or focus its Try) | `preview-bearing` dashed ghost in 2D, bearing shown in 3D; fix panel hidden; weights unchanged; leaving the card restores the tried bearing | D11 |
+| S1.23 | **Settings with nothing chosen** | Drawing settings open, no bearing chosen | A sample bearing is drawn; "Sample bearing" `ds-sample-id` with `ds-sample-fit` / `ds-sample-near`; weights unchanged | D16 |
+| S1.24 | **Importing** | Import, then a file | Summary of what will be set and any adjustments; Apply sets shaft, bore, width (and the bearing if it matches) as one change | D15 |
 | S1.20 | Compare full | 4th add | Add button disabled + tooltip "Compare holds 3. Remove one first." | WF 6 |
 
 ## S2 Compare (`#compare`)

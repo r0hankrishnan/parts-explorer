@@ -12,7 +12,9 @@ export function WeightsPanel({ w, ref0, shaft, hasBearing }: { w: Weights; ref0:
         {key === 'bearing' && hasBearing && w.bearingEstimate && ' '}
         {key === 'bearing' && hasBearing && w.bearingEstimate && (
           <Tooltip text="Estimated from size; NSK doesn't list a mass.">
-            <span className="muted t-small" tabIndex={0}>(est.)</span>
+            <span className="muted t-small">
+              (est.)<span className="sr-only">, estimated from size</span>
+            </span>
           </Tooltip>
         )}
       </span>

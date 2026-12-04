@@ -19,6 +19,8 @@ export interface Drawing2DProps {
   tried: Bearing | null
   /** The bearing is a hover preview (D11): drawn as a dashed ghost. */
   ghost?: boolean
+  /** D16: a sample bearing drawn while Drawing settings is open and nothing is chosen. */
+  sample?: boolean
   /** S1.0: show the bore readout until the first drag. */
   showReadout?: boolean
   /** A card is being dragged over the drawing (S1.14). */
@@ -146,7 +148,7 @@ export function Drawing2D(p: Drawing2DProps) {
           viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`}
           preserveAspectRatio="xMidYMid meet"
           role="group"
-          aria-label={`Half-section drawing: shaft ${d} mm, housing bore ${b} mm, width ${W} mm, outside diameter ${O} mm`}
+          aria-label={`Half-section drawing: shaft ${d} mm, housing bore ${b} mm, width ${W} mm, outside diameter ${O} mm${t ? `. ${p.ghost ? 'Previewing' : p.sample ? 'Sample' : 'Bearing'} ${t.id}, ${ok ? 'fits' : `doesn't fit: ${reasons.join(', ')}`}` : ''}`}
           {...handlers}
         >
           <defs>

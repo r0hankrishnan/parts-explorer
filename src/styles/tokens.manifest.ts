@@ -29,4 +29,4 @@ export const CONTRAST: [keyof typeof COLORS, keyof typeof COLORS, number][] = [
   ['color-conflict', 'color-bg-surface', 4.5], ['color-conflict-strong', 'color-conflict-light', 4.5],
   ['color-border-strong', 'color-bg-surface', 3], ['color-line', 'color-bg-surface', 3], ['color-text-on-primary', 'color-text', 4.5],
 ];
-export const ICONS = ['WarningAlt','Checkmark','Help','Copy','DocumentImport','Information','Reset','Ruler','Close','Launch','Draggable','ChartStepper','Compare','Add','Subtract','ChevronDown','Settings'] as const;
+export const ICONS = ['WarningAlt','Checkmark','Help','Copy','DocumentImport','Information','Reset','Ruler','Close','Launch','Draggable','ChartStepper','Compare','Add','Subtract','ChevronDown','Settings','Export'] as const;

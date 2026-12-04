@@ -10,7 +10,7 @@ const PAINT_ATTRS = new Set(['fill', 'stroke', 'color', 'stopColor', 'floodColor
 const STYLE_KEYS = /^(?:color|background(?:Color)?|border(?:Top|Right|Bottom|Left)?(?:Color)?|outline(?:Color)?|fill|stroke|font(?:Size|Family|Weight)?|lineHeight|letterSpacing|margin\w*|padding\w*|gap|rowGap|columnGap|borderRadius|boxShadow|zIndex|transition(?:Duration)?|animationDuration|width|height|top|left|right|bottom|inset)$/;
 const LAYOUT_KEYS = /^(?:width|height|top|left|right|bottom|inset)$/; // numbers allowed (computed geometry), but not px strings
 // Icons allowed by the style guide §7. Only src/ui/icons.ts may import from @carbon/icons-react.
-const ICONS = ['WarningAlt','Checkmark','Help','Copy','DocumentImport','Information','Reset','Ruler','Close','Launch','Draggable','ChartStepper','Compare','Add','Subtract','ChevronDown','Settings'];
+const ICONS = ['WarningAlt','Checkmark','Help','Copy','DocumentImport','Information','Reset','Ruler','Close','Launch','Draggable','ChartStepper','Compare','Add','Subtract','ChevronDown','Settings','Export'];
 
 const str = (n) => (n.type === 'Literal' && typeof n.value === 'string') ? n.value
   : (n.type === 'TemplateLiteral' ? n.quasis.map(q => q.value.cooked).join('${}') : null);

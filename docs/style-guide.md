@@ -133,10 +133,14 @@ Rules:
 | `--space-6` | 32 |
 | `--space-7` | 48 |
 
+**Insets and stacking (v1.6):** content inside a panel sits `--space-4` (16) from the panel's edges, and blocks stacked inside a panel (drawing, fix panel, load panel) are `--space-4` apart, top included. Nothing sits flush against another block. Panels in the main grid are `--space-4` apart.
+
+**Containment (v1.6):** text never leaves its control or its container's inset; labels in fixed-height controls (segments, buttons, pills) never wrap; a select is at least as wide as its longest option. e2e/layout.spec.ts checks this at 1024, 1280 and 1920 px in every main state (`npm run check:ui`).
+
 **Control heights:** `--control-h` 32 px (buttons, fields, selects, segments), `--control-h-sm` 24 px (icon buttons inside cards, chips), `--pill-h` 20 px. Hit targets are never below 24 × 24. (WCAG 2.5.8)
 
 **Layout (laptop, R4 tests at 1280 and 1920):**
-- Top bar: 56 px tall. App name on the left; on the right, Compare (with count) and Reset; the Styles link sits in the footer.
+- Top bar: 56 px tall. App name on the left; on the right, Compare (with count) and Reset; the Styles link sits in the footer and shows only with `?debug` (v1.6: #styles is a course page, not for users; the route still works).
 - Toolbar row (48 px), from left to right:
   1. Shaft (number field)
   2. Width (number field)
@@ -189,7 +193,10 @@ Rules:
 ## 7. Iconography: IBM Carbon (`@carbon/icons-react`)
 Decided by the team (see the decision log). Carbon was designed alongside IBM Plex (same grid, stroke weight and corner style), so icons and type read as one system, and it avoids the generic look of the default library. Requirement 2 is updated to match.
 
-**Allowed set (17 icons). Lint rejects any other import.**
+### 7.1 App mark (v1.6)
+A ball bearing seen end-on (outer ring, inner ring, 8 balls) in `--color-primary`, 28 px, left of the app name in the top bar (`src/ui/BrandMark.tsx`, `currentColor`). The browser icon `public/favicon.svg` is the same drawing; a file can't read CSS variables, so its hex is the one exception, checked against the token by tests/brand.test.ts. It is not an icon and is never used elsewhere.
+
+**Allowed set (18 icons; Export added in v1.6, D15). Lint rejects any other import.**
 
 | Icon | Replaces (lucide) | Where it's used |
 |---|---|---|
@@ -197,8 +204,8 @@ Decided by the team (see the decision log). Carbon was designed alongside IBM Pl
 | Checkmark | Check | Fits pill |
 | Help | CircleHelp | Glossary tooltips next to terms (Bore, Width, Load rating, Shoulder) |
 | Copy | Copy | Copy bearing ID on a card (for ordering) |
-| DocumentImport | FileUp | Styles page only (reserved for a future CAD import; not used in the workspace) |
-| Information | Info | Mounting note, disclaimer, info banners |
+| DocumentImport | FileUp | Top bar: Import (dimensions from a CAD file, D15) |
+| Information | Info | Card notes button (with tooltip) and dismissible info banners. Never on a plain hint: an ⓘ with nothing to hover reads as broken (v1.6; the 3D "Drag the housing wall in 2D" hint is plain muted text) |
 | Reset | RotateCcw | Reset workspace (top bar) |
 | Ruler | Ruler | Prefix in the Shaft and Width fields |
 | Close | X | Remove from Compare, dismiss fix panel |
@@ -209,6 +216,7 @@ Decided by the team (see the decision log). Carbon was designed alongside IBM Pl
 | Add | (new) | Number field stepper + |
 | Subtract | (new) | Number field stepper − |
 | ChevronDown | (new) | Select fields |
+| Export | (new, D15) | Top bar: Export (a menu of CAD formats) |
 | Settings | (new, D9) | Top bar: opens the Drawing settings panel. Icon-only when closed, tooltip "Drawing settings" / "Change how the 2D and 3D drawings look. Opens in place of the bearing list." While open it is pressed (tonal: primary-light fill, primary border and text) and reads "Editing drawing"; tooltip "Close drawing settings and show the bearing list". (v1.3) |
 
 Rules:
@@ -235,7 +243,7 @@ Every component supports: default, hover, focus-visible (2 px `--color-primary` 
 - Keyboard: ↑/↓ step 1 (Shaft and Width) or 0.1 (Load); Shift adds ×5. Typing commits on Enter or blur.
 - **Invalid:** border `conflict`, plus a WarningAlt and a 13 px message in `conflict-strong` under the field.
 - **Non-standard shaft (11 mm, 12.5 mm):** the field isn't red (the value is legal), and the tray shows the non-standard-shaft empty state (§10).
-- Load is optional: placeholder "Optional", with a Help tooltip: "Most beginners won't know this. Leave blank to skip." (B1, I1)
+- Load is optional: placeholder "Optional", with a Help tooltip: "The force the bearing has to carry, in kN. Leave blank if you don't know it." (B1, I1; v1.6, was developer-facing wording)
 
 ### 8.3 Select (materials)
 Same box as the number field, with ChevronDown. Each option has a 12 px swatch dot (material color, the allowed data use) followed by its name. The native `<select>` is styled for accessibility and speed.
@@ -276,7 +284,7 @@ Track `bg-sunken`, 2 px inner padding, `radius-sm`. Segments are 28 px tall and 
 - Footer disclaimer (§11).
 
 ### 8.8 Fix panel (appears in the drawing area after trying a bearing that doesn't fit)
-- Background conflict-light, `radius-md`, padding 16.
+- Background conflict-light, `radius-md`, padding 16, margin 16 on every side (§4 insets; v1.6, the top was flush with the drawing).
 - Title (WarningAlt + reason) in conflict-strong 16/600.
 - Line: "Fix: bore at least 32 mm".
 - Effect rows in Mono: Housing 36.4 g → 31.3 g; Assembly → 121.6 g; Bearings that fit 2 → 4; Outside diameter stays 50 mm (or "grows to 52 mm").
@@ -306,6 +314,12 @@ Track `bg-sunken`, 2 px inner padding, `radius-sm`. Segments are 28 px tall and 
 ### 8.11 Tooltip
 Background `--color-text`, text white, `--type-caption`, padding 4 8, `radius-sm`, `--shadow-raised`, max width 240 px. Shows on hover and on keyboard focus; Esc hides it.
 - **Always readable (v1.5):** rendered in a top layer (a portal on `body`, `position: fixed`, `--z-tooltip`), placed from the control's position, so no scrolling tray, card or panel can clip or cover it. It opens on its preferred side (above, or below in the toolbar), flips when there's no room and stays 8 px inside the window. e2e/tooltips.spec.ts hovers every tooltip on every screen to check this.
+
+### 8.13 CAD import and export (D15; top bar, before Compare)
+- **Import** (ghost, DocumentImport; tooltip "Set the shaft, bore and width from a CAD file") opens a 320 px popover "Import from CAD": a dashed drop zone ("Drop a SolidWorks equations file (.txt) or a parameters file (.csv)") with **Choose file**. After reading: rows Shaft, Bore, Width (and Bearing) in Mono, one muted line per value the app had to change ("Width 30 mm is set to 25 mm (4 to 25 mm, whole mm)"), then **Apply** (primary) and Cancel. Nothing recognised: "No shaft, bore or width found in that file."
+- **Export** (ghost, Export; tooltip "Download these dimensions for your CAD model") opens a menu: "SolidWorks equations (.txt)", "Parameters for Fusion or Onshape (.csv)", "2D section sketch (.dxf)". Files are named `bearing-fit-12x28x10.txt`.
+- Variables (mm): Shaft_d, Shaft_length, Housing_bore, Housing_width, Housing_OD, and with a chosen bearing Bearing_d, Bearing_D, Bearing_B (plus Bearing_id in the CSV). Import also reads loose "Name = 0.5 in" lines and converts in, cm and m.
+- A button's tooltip hides while its popover is open.
 
 ### 8.12 Banner (inline, never a toast)
 Info: primary-light background with Information icon and text. Warning: conflict-light background with WarningAlt and conflict-strong text. One line.
@@ -369,21 +383,26 @@ Info: primary-light background with Information icon and text. Warning: conflict
 - Bearing rings: stainless steel from the catalog data, whether or not the bearing fits (D12; Drawing settings can switch to a status tint or full status color). The overlap with the housing is a **solid** conflict-amber volume with plain conflict cut faces, drawn with a polygon offset so it never flickers against the faces it shares with the outer ring and the housing bore. While the mouse is on it, it glows softly toward `--color-conflict-light` (emissive 0.1–0.5) over `--dur-pulse`; steady 0.3 with reduced motion. Other cut faces use the section hatch in `--color-line`.
 - The axis widget is monochrome: `--color-line-strong` lines with X, Y and Z text labels. CAD's usual red/green/blue would add three colors outside the palette. (TD default; we can revisit in Step 3)
 - Zoom (v1.5): our own wheel handler instead of OrbitControls' (which moves a fixed 5% per wheel event whatever the scroll amount, and only toward the center). Zoom is proportional to the scroll amount, trackpad pinch works, it zooms toward the point under the cursor, and the distance is limited to 0.6× to 8× the scene size.
-- Preset buttons: Iso, Front, Right, Top as a segmented control; Bottom, Back and Left in an overflow (R5). Camera moves take `--dur-camera`.
+- Preset buttons: Iso, Front, Right, Top, Bottom, Back and Left, all in one segmented control (R5; v1.6, the overflow menu was removed because the toolbar has room). Camera moves take `--dur-camera`.
 
 ## 13. Accessibility rules (WCAG 2.2 AA)
 - Contrast: see §2.9. Every status uses icon, word and pattern.
 - Everything works by keyboard: Tab order is toolbar → drawing handles → tray → weights → chart. Cards can be "dropped" with the Try button (the keyboard equivalent of drag-and-drop). Handles are sliders.
 - Visible focus everywhere (2 px primary ring, 2 px offset).
-- Live regions: tray count and fix result (polite, debounced). Nothing else.
+- Live regions (polite): the tray count (debounced 500 ms); the chosen bearing's result ("6301 doesn't fit: Outer diameter 9 mm too big, Width 2 mm too wide", plus the load line), kept in the page so changes are always read; the import summary. Errors use `role="alert"`.
+- Screen readers (v1.6): one `h1` per page (the workspace's is visually hidden), no skipped heading levels; every control has an accessible name; the 2D drawing's label names the dimensions and the shown bearing ("Bearing", "Previewing" or "Sample", with its reasons); the 3D view's label names the dimensions and the bearing; the chosen card has `aria-current` and says "chosen"; nothing focusable without a role (values with tooltips repeat their meaning as visually hidden text, and the card's Information tooltip lists them for keyboard users).
+- A "Skip to bearing list" link appears on the first Tab. Popovers move focus to their first control, Up/Down move through menu items, Esc closes and returns focus to the button.
+- Checked by e2e/a11y.spec.ts on every screen (names, references, headings, image text, announcements, skip link and menu focus).
 - Hit targets ≥ 24 px; reduced motion honored; zoom to 200% without loss (the tray scrolls).
 
 ## 14. Hello styles page (#styles), required contents (R2)
-Every color token with its name and hex; the 9 material swatches labeled "data"; each type token rendered with its spec; all 17 icons with their Carbon names; one of each button variant in each state; a number field (normal, invalid); a select; a segmented control; all 4 pills; one bearing card in each state; the 2D drawing legend (outline, hatch, fit, conflict overlap, handle); spacing, radius and shadow swatches.
+Every color token with its name and hex; the 9 material swatches labeled "data"; each type token rendered with its spec; all 18 icons with their Carbon names; one of each button variant in each state; a number field (normal, invalid); a select; a segmented control; all 4 pills; one bearing card in each state; the 2D drawing legend (outline, hatch, fit, conflict overlap, handle); spacing, radius and shadow swatches.
 
 ## 16. Drawing settings panel (D9)
 A small, out-of-the-way panel for adjusting how the 2D and 3D drawings look. It's reached only from the Settings icon in the top bar.
 - **Settings icon state (v1.3):** while the panel is open, the top-bar Settings button is pressed (`aria-pressed`, tonal: primary-light fill, primary border and text) and shows the label "Editing drawing", so it's clear the left column is in drawing-edit mode. Its tooltip says what a click does (§7). Toolbar and top-bar tooltips open downward so the top bar never clips them.
+- **Sample bearing (v1.6, D16):** when no bearing is chosen, the drawings show a sample so the bearing settings have something to change: "Sample bearing" with its ID on the right (Mono, muted), then a full-width segmented control **Fits** / **Doesn't fit** (the strongest bearing that fits, or the closest near miss). Display only: no weights, fix panel or announcement; it goes away when the panel closes.
+- Selects span the control and value columns so their longest option fits; segment labels never wrap.
 - **One view at a time (v1.5):** a segmented control at the top, "2D drawing" / "3D view" (`ds-view-2d`, `ds-view-3d`), shows only that view's settings. It is the same setting as the toolbar's 2D/3D toggle, so it switches the drawing too (caption "Switches the view too").
 - **Layout:** while open, the panel **replaces the tray column** (same 384 px, same position). The drawing, weights and chart stay fully visible on the left, so every change shows while you move the control. No modal and no scrim. Close it with the Close icon or Esc; the tray comes back.
 - **What can change** (one table, `src/styles/display.ts`: key, default, min, max, step; defaults = this guide):
@@ -411,6 +430,7 @@ A small, out-of-the-way panel for adjusting how the 2D and 3D drawings look. It'
 - **Tests:** every default equals this table; every value is clamped to its range; a corrupt saved value falls back to the default.
 
 ## 15. Change log
+- v1.6 (Dec 4): D15 CAD import/export (§8.13, Export icon, 18 icons); D16 sample bearing in Drawing settings (§16); app mark and favicon (§7.1); screen-reader rules (§13); containment rule and check (§4); fix panel margin 16 on all sides; Load help copy; Styles link only with ?debug; "Copy NSK ID"; all 7 preset views shown, no overflow menu (§12).
 - v1.5 (Dec 4): D13 click a card to choose it (drag kept, no grip); D14 load panel (§8.8b) and the card load line with numbers; no middle dots anywhere (§11); tooltips in a top layer (§8.11); Drawing settings show one view at a time (§16); 3D wheel zoom (§12); "New" clears when a bearing is chosen (§8.6).
 - v1.4 (Dec 4): D12 3D overlap: steel rings by default, solid amber overlap without flicker, hover pulse (`--dur-pulse` 1200 ms, §6); "Conflict volume opacity" setting removed (§2.9, §12, §16).
 - v1.3 (Dec 4): D11 hover preview (dashed ghost, §8.6, §9); Settings button pressed state "Editing drawing" and explicit tooltips (§7, §16).

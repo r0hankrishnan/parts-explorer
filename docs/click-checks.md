@@ -127,3 +127,14 @@ On http://localhost:5173/?debug with the 12 / 28 / 10 example:
 6. Drag the housing wall to 34: the newly fitting cards get a green border and "New" (tooltip "Fits since your last change"); click a card and the green marks clear; reload and none come back.
 7. Open Drawing settings: only 2D settings show; click "3D view" in the panel: the drawing switches to 3D and only 3D settings show.
 8. In 3D, scroll the mouse wheel or pinch on the trackpad: zoom is smooth and goes toward the cursor; it stops before going inside the shaft or too far out.
+
+## Follow-up: CAD, accessibility, sample bearing, mark, views (D15, D16, style guide v1.6)
+On http://localhost:5173/ (no ?debug):
+1. Top left shows the blue bearing mark next to "Bearing Fit Explorer"; the browser tab shows the same mark. The footer has no Styles link (it appears with ?debug; #styles still opens).
+2. Hover the copy icon on 7001AW: "Copy NSK ID"; on 6001: "Copy ID". Hover the ? next to Load: "The force the bearing has to carry, in kN. Leave blank if you don't know it."
+3. Try 6001, Export › SolidWorks equations (.txt): bearing-fit-12x28x10.txt downloads with "Shaft_d"= 12mm and the bearing lines. In SolidWorks: Tools › Equations › Link to external file. Also try the CSV and the DXF (opens as a sketch at 1:1 in mm).
+4. Import › Choose file › the .txt you just exported after editing Housing_bore to 34mm: the summary shows Bore 34 mm; Apply: bore 34, 4 fit. Edit Housing_width to 30mm and import again: "Width 30 mm is set to 25 mm (4 to 25 mm, whole mm)".
+5. Reset, open Drawing settings: a sample bearing is drawn; switch Fits / Doesn't fit and change Bearing rings or Conflict hatch: the drawing changes; Weights still say Bearing none. Close: the sample goes away.
+6. The settings panel text all sits inside the card, including at a 1024 px wide window (`npm run check:ui` checks this).
+7. Switch to 3D: all 7 views (Iso, Front, Right, Top, Bottom, Back, Left) are in one row; no More menu.
+8. Screen reader (VoiceOver: Cmd+F5): Tab once: "Skip to bearing list". Click the 6301 card: VoiceOver reads "6301 doesn't fit: Outer diameter 9 mm too big, Width 2 mm too wide". Open Export with Enter: focus is on the first format; Esc returns to Export.

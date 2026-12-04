@@ -19,7 +19,7 @@
 - R6 fix for the 6201: bore 32 takes the fit count from 2 to 4, and the outside diameter stays 50.
 
 ## Edits to apply to the Technical Requirements Draft
-1. **R2, icons:** replace the icon sentence with: "Icons: Warning (WarningAlt), Checkmark, Help, Copy, DocumentImport, Information, Reset, Ruler, Close, Launch, Draggable, ChartStepper, Compare, Add, Subtract and ChevronDown from IBM Carbon (@carbon/icons-react), an icon library designed to pair with IBM Plex."
+1. **R2, icons:** replace the icon sentence with: "Icons: Warning (WarningAlt), Checkmark, Help, Copy, DocumentImport, Information, Reset, Ruler, Close, Launch, Draggable, ChartStepper, Compare, Add, Subtract, ChevronDown, Settings (D9) and Export (D15) from IBM Carbon (@carbon/icons-react), an icon library designed to pair with IBM Plex."
 2. **R5, library:** replace "which we use through react-three-fiber" with "mounted inside a React component".
 3. **R7, Live:** replace "the list shows 2 bearings at bore 28 mm" with "the Fits group shows 2 bearings at bore 28 mm"; same for "4 bearings at bore 34 mm".
 4. **R4, add Width:** "The housing's side face has a second handle that sets the axial width (also editable as a number field). Both handles snap to whole millimetres; arrow keys move 1 mm, Shift+arrow 5 mm. Bore range: shaft + 2 mm to 80 mm; width 4 to 25 mm."
@@ -28,9 +28,9 @@
 ## Gaps resolved by default (no requirement change; recorded so we can defend them)
 | # | Gap | Decision | Source |
 |---|---|---|---|
-| G1 | A 28 mm bearing "fits" a 34 mm hole but would be loose | The drag sets the *space* for the bearing. The mounting note says "Bore housing to [D] mm · light press fit". Weights use the dragged bore, as R3 and R6 require. | I3, B3, NSK fits page |
+| G1 | A 28 mm bearing "fits" a 34 mm hole but would be loose | The drag sets the *space* for the bearing. The mounting note says "Bore housing to [D] mm for a light press fit" (v1.5 wording). Weights use the dragged bore, as R3 and R6 require. | I3, B3, NSK fits page |
 | G2 | Hidden constraints (da_min, Da_max, r_min) exist only on 38 of 50 bearings, and the app doesn't model shoulders | Shown as advisory check lines; they never change fit counts | B2, I3 |
-| G3 | Optional load not in requirements | Optional radial-load field. If Cr < load: "Rating below your load" (advisory). No life calculation. | B1, I1, I3 |
+| G3 | Optional load not in requirements | Optional radial-load field. If Cr < load: "Rated 5.6 kN, below your 8 kN load" and, once chosen, a load panel with stronger bearings (D14). Advisory; no life calculation. | B1, I1, I3 |
 | G4 | Chart and Compare not in requirements | Keep both (chart = SC "3 mm more"; Compare already built). These are the first things cut if we fall behind. | WF 5–6, SC |
 | G5 | Material colors fall outside the palette | New "material swatch" data category, allowed only in the renderers | R3 |
 | G6 | Stale saved state at the demo | Visible Reset, versioned storage key, corrupt data → defaults + banner | Assignment ("no bugs") |

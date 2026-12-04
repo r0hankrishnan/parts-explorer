@@ -124,7 +124,7 @@ export function StyleGuide() {
       </section>
 
       <section aria-label="Icons">
-        <h2 className="t-heading">Icons (IBM Carbon, 17)</h2>
+        <h2 className="t-heading">Icons (IBM Carbon, 18)</h2>
         <div className="sg-row">
           {ICONS.map((name) => {
             const I = Icons[name]

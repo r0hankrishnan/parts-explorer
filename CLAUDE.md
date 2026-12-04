@@ -14,7 +14,7 @@ If a request conflicts with these docs, stop and say so. Don't silently pick one
 
 ## Hard rules
 1. No raw visual values. Colors, fonts, sizes, spacing, radius, shadows, z-index and durations come from src/styles/tokens.css via var(--…). three.js and canvas read colors with token('name') from src/styles/token.ts. Material colors come only from catalog.json.
-2. Icons only from src/ui/icons.ts (17 Carbon icons). Never import lucide-react or @carbon/icons-react directly.
+2. Icons only from src/ui/icons.ts (18 Carbon icons). Never import lucide-react or @carbon/icons-react directly.
 3. To add or change a token: update docs/style-guide.md, tokens.manifest.ts, tokens.css and the #styles page together. Ask the user first; it's a design decision.
 4. Don't edit catalog.json rows for 10 or 12 mm shafts; the requirement numbers depend on them.
 5. Every number in the requirements has a named Vitest test (see docs/screen-list.md and the build plan). Don't change a test's expected number to make it pass; fix the code or stop and ask.
@@ -27,7 +27,7 @@ If a request conflicts with these docs, stop and say so. Don't silently pick one
 
 ## After every change
 - Run `npm run check`. It must pass with 0 warnings before you say you're done.
-- For visible changes, also run `npm run build`, and tell the user which click check to do.
+- For visible changes, also run `npm run check:ui` (layout containment, tooltips, screen-reader checks; e2e/layout.spec.ts fails if any text spills out of its control or its container's 16 px inset) and `npm run build`, and tell the user which click check to do. Add any new UI state to the states e2e/layout.spec.ts visits.
 - End each session with: what changed, which tests were added, and the commit message you suggest (with the AI credit line).
 
 ## AI attribution

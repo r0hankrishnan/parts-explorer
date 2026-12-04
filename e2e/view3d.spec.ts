@@ -11,13 +11,11 @@ test('R5 3D loads lazily, presets switch, no console errors', async ({ page }) =
   await page.reload()
   await page.getByTestId('view-3d').click()
   await expect(page.getByTestId('drawing-3d-canvas')).toBeVisible()
-  for (const c of ['iso', 'front', 'right', 'top']) {
+  // v1.6: all seven views are visible buttons (no overflow menu)
+  for (const c of ['iso', 'front', 'right', 'top', 'bottom', 'back', 'left']) {
     await page.getByTestId(`cam-${c}`).click()
     await expect(page.getByTestId(`cam-${c}`)).toHaveAttribute('aria-checked', 'true')
   }
-  await page.getByTestId('cam-more').click()
-  await page.getByTestId('cam-left').click()
-  await expect(page.getByTestId('cam-more')).toContainText('Left')
   // Fields stay live in 3D: shaft 10 at bore 28 / width 10 fits 6800, 6900, 6000, 7000AW
   await page.getByTestId('field-shaft').fill('10')
   await page.getByTestId('field-shaft').press('Enter')
@@ -51,4 +49,19 @@ test('D9 settings replace the tray, persist, reset, and close with Esc', async (
   await expect(page.getByTestId('ds-lowerHalf')).toHaveValue('exterior')
   await page.keyboard.press('Escape')
   await expect(page.getByTestId('tray-count')).toBeVisible()
+})
+
+test('D16 with nothing chosen, Drawing settings draws a sample bearing that fits or not', async ({ page }) => {
+  await page.goto('/#/')
+  await page.evaluate(() => localStorage.clear())
+  await page.reload()
+  await expect(page.getByTestId('tried-bearing')).toHaveCount(0)
+  await page.getByTestId('nav-settings').click()
+  await expect(page.getByTestId('tried-bearing')).toHaveAttribute('data-fits', 'yes')
+  await expect(page.getByTestId('drawing-2d')).toHaveAccessibleName(/Sample \S+, fits/)
+  await page.getByTestId('ds-sample-near').click()
+  await expect(page.getByTestId('tried-bearing')).toHaveAttribute('data-fits', 'no')
+  await expect(page.getByTestId('w-bearing')).toContainText('none')
+  await page.getByTestId('settings-close').click()
+  await expect(page.getByTestId('tried-bearing')).toHaveCount(0)
 })

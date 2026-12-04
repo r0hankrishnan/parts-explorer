@@ -167,7 +167,7 @@ a { color: var(--color-primary); }
 /* Segmented control (§8.4) */
 .seg { display: inline-flex; gap: var(--border-w-emph); padding: var(--border-w-emph); background: var(--color-bg-sunken); border-radius: var(--radius-sm); }
 .seg button {
-  height: 28px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-sm); cursor: pointer;
+  height: 28px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-sm); cursor: pointer; white-space: nowrap;
   background: transparent; color: var(--color-text-muted); font: var(--weight-medium) var(--size-14)/var(--lh-20) var(--font-sans);
   transition: background-color var(--dur-fast) var(--ease-standard);
 }
@@ -190,7 +190,8 @@ a { color: var(--color-primary); }
   border: 0; border-radius: var(--radius-full); background: transparent; color: var(--color-text-muted); cursor: help;
 }
 .help-btn:hover { color: var(--color-primary); background: var(--color-primary-light); }
-.app-title { color: var(--color-text); text-decoration: none; }
+.app-title { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--color-text); text-decoration: none; }
+.brand-mark { color: var(--color-primary); flex: none; }
 .workspace-single { padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-4); }
 
 /* Top bar extras */
@@ -248,7 +249,7 @@ body:has(.drag-ghost) { cursor: grabbing; }
 
 /* Fix panel (§8.8) */
 .fix-panel {
-  display: flex; flex-direction: column; gap: var(--space-2); margin: 0 var(--space-4) var(--space-4); padding: var(--space-4);
+  display: flex; flex-direction: column; gap: var(--space-2); margin: var(--space-4); padding: var(--space-4); /* §4 inset rule: 16 on every side, incl. from the drawing */
   background: var(--color-conflict-light); border-radius: var(--radius-md);
 }
 .fix-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
@@ -274,11 +275,11 @@ body:has(.drag-ghost) { cursor: grabbing; }
 .viewer3d { position: absolute; inset: 0; }
 .viewer3d > canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
 .viewer3d > canvas:active { cursor: grabbing; }
-.view3d-note { position: absolute; left: var(--space-3); top: var(--space-3); pointer-events: none; }
-.view3d-note .banner { display: inline-flex; border-radius: var(--radius-sm); }
-.cam-presets { display: flex; align-items: center; gap: var(--space-2); }
+.view3d-note {
+  position: absolute; left: var(--space-3); top: var(--space-3); margin: 0; pointer-events: none;
+  padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); background: var(--color-bg-surface); color: var(--color-text-muted);
+}
 .overflow { position: relative; }
-.overflow .is-on { background: var(--color-primary-light); }
 .menu {
   position: absolute; top: calc(100% + var(--space-1)); left: 0; z-index: var(--z-tooltip); display: flex; flex-direction: column; min-width: 120px;
   padding: var(--space-1); background: var(--color-bg-surface); border: var(--border-w) solid var(--color-border-strong); border-radius: var(--radius-sm); box-shadow: var(--shadow-raised);
@@ -296,6 +297,7 @@ body:has(.drag-ghost) { cursor: grabbing; }
 .ds-row input[type='range'] { width: 100%; accent-color: var(--color-primary); }
 .ds-row output { text-align: right; }
 .ds-select {
+  grid-column: 2 / 4; /* control + value columns: room for the longest option */
   height: var(--control-h-sm); padding: 0 var(--space-1); border: var(--border-w) solid var(--color-border-strong); border-radius: var(--radius-sm);
   background: var(--color-bg-surface); color: var(--color-text); font: var(--weight-medium) var(--size-13)/var(--lh-18) var(--font-sans);
 }
@@ -355,3 +357,30 @@ body:has(.drag-ghost) { cursor: grabbing; }
 .drag-ghost-id { display: inline-flex; align-items: center; gap: var(--space-1); }
 .load-options { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: max-content max-content 1fr max-content; gap: var(--space-2) var(--space-4); }
 .load-option { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }
+
+/* D15 CAD import/export popovers (top bar) */
+.menu-end { left: auto; right: 0; min-width: max-content; }
+.cad-pop {
+  position: absolute; top: calc(100% + var(--space-1)); right: 0; z-index: var(--z-tooltip); width: 320px;
+  display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4);
+  background: var(--color-bg-surface); border: var(--border-w) solid var(--color-border-strong); border-radius: var(--radius-md); box-shadow: var(--shadow-raised);
+}
+.drop-zone {
+  display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); padding: var(--space-3);
+  border: var(--border-w) dashed var(--color-border-strong); border-radius: var(--radius-sm); background: var(--color-bg-sunken);
+}
+.drop-zone.is-over { border-color: var(--color-primary); background: var(--color-primary-light); }
+.cad-pop p { margin: 0; }
+
+/* Skip link (screen readers, keyboard): hidden until focused */
+.skip-link {
+  position: absolute; left: var(--space-2); top: var(--space-2); z-index: var(--z-tooltip); transform: translateY(-200%);
+  padding: var(--space-2) var(--space-3); border: 0; border-radius: var(--radius-sm); background: var(--color-primary); color: var(--color-text-on-primary);
+  font: var(--weight-medium) var(--size-14)/var(--lh-20) var(--font-sans); cursor: pointer;
+}
+.skip-link:focus { transform: none; }
+.ds-sample { display: flex; flex-direction: column; gap: var(--space-1); }
+.ds-sample-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
+/* Full-width segmented control: equal halves, labels never wrap (layout.spec checks they fit). */
+.seg-full { display: flex; }
+.seg-full button { flex: 1 1 0; }

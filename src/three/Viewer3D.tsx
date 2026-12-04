@@ -40,5 +40,5 @@ export default function Viewer3D({ scene, cam, onUnavailable }: Viewer3DProps) {
     viewer.current?.setView(cam)
   }, [cam])
 
-  return <div className="viewer3d" ref={host} data-testid="drawing-3d" role="img" aria-label="3D cutaway of the shaft, housing and tried bearing. Drag to orbit, scroll to zoom." />
+  return <div className="viewer3d" ref={host} data-testid="drawing-3d" role="img" aria-label={`3D cutaway: shaft ${scene.shaft} mm, housing bore ${scene.bore} mm, width ${scene.width} mm${scene.tried ? `, bearing ${scene.tried.id}${scene.fits ? ' fits' : " overlaps the housing"}` : ''}. Drag to orbit, scroll to zoom.`} />
 }

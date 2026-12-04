@@ -31,7 +31,14 @@ const D3: Row[] = [
   { key: 'cameraMs', label: 'Camera move', unit: 'ms' },
 ]
 
-export function DrawingSettings({ onClose, view, onView }: { onClose: () => void; view: '2d' | '3d'; onView: (v: '2d' | '3d') => void }) {
+export interface SampleChoice {
+  fitId: string | null
+  nearId: string | null
+  kind: 'fit' | 'near'
+  onKind: (k: 'fit' | 'near') => void
+}
+
+export function DrawingSettings({ onClose, view, onView, sample }: { onClose: () => void; view: '2d' | '3d'; onView: (v: '2d' | '3d') => void; sample: SampleChoice | null }) {
   const { display, setDisplay } = useDisplay()
   const closeRef = useRef<HTMLButtonElement>(null)
   useEffect(() => {
@@ -68,7 +75,6 @@ export function DrawingSettings({ onClose, view, onView }: { onClose: () => void
                 </option>
               ))}
             </select>
-            <span />
           </>
         )}
       </div>
@@ -87,6 +93,7 @@ export function DrawingSettings({ onClose, view, onView }: { onClose: () => void
       </div>
       <div className="ds-view">
         <Segmented
+          full
           label="Settings for"
           value={view}
           onChange={onView}
@@ -95,8 +102,27 @@ export function DrawingSettings({ onClose, view, onView }: { onClose: () => void
             { value: '3d', label: '3D view', testid: 'ds-view-3d' },
           ]}
         />
-        <span className="t-caption muted">Switches the view too</span>
       </div>
+      {sample && (sample.fitId || sample.nearId) && (
+        <div className="ds-sample">
+          <div className="ds-sample-head">
+            <span className="t-small">Sample bearing</span>
+            <span className="t-num-sm muted" data-testid="ds-sample-id">
+              {sample.kind === 'near' ? sample.nearId ?? sample.fitId : sample.fitId ?? sample.nearId}
+            </span>
+          </div>
+          <Segmented
+            label="Sample bearing"
+            full
+            value={sample.kind}
+            onChange={sample.onKind}
+            options={[
+              ...(sample.fitId ? [{ value: 'fit' as const, label: 'Fits', testid: 'ds-sample-fit' }] : []),
+              ...(sample.nearId ? [{ value: 'near' as const, label: "Doesn't fit", testid: 'ds-sample-near' }] : []),
+            ]}
+          />
+        </div>
+      )}
       <section className="ds-group" aria-label={view === '2d' ? '2D drawing settings' : '3D view settings'}>
         {(view === '2d' ? D2 : D3).map(row)}
       </section>

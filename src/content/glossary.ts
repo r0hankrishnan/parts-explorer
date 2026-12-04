@@ -6,7 +6,7 @@ export const GLOSSARY = {
   'Load rating': 'Dynamic load rating (Cr): how much load the bearing is rated for, in kN; higher means stronger.',
   Shoulder: 'The step on the shaft or in the housing that the bearing sits against.',
   'Press fit': 'Mounting a bearing by pressing it into a slightly tight hole.',
-  Load: 'Most beginners won’t know this. Leave blank to skip.',
+  Load: 'The force the bearing has to carry, in kN. Leave blank if you don’t know it.',
   Buy: 'NSK sells through distributors such as RS and McMaster-Carr.',
 } as const
 

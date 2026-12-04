@@ -7,7 +7,7 @@ export interface SegOption<T extends string> {
   testid: string
 }
 
-export function Segmented<T extends string>({ label, options, value, onChange }: { label: string; options: SegOption<T>[]; value: T | null; onChange: (v: T) => void }) {
+export function Segmented<T extends string>({ label, options, value, onChange, full = false }: { label: string; options: SegOption<T>[]; value: T | null; onChange: (v: T) => void; full?: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
   const idx = options.findIndex((o) => o.value === value)
   const onKey = (e: KeyboardEvent) => {
@@ -19,7 +19,7 @@ export function Segmented<T extends string>({ label, options, value, onChange }:
     requestAnimationFrame(() => ref.current?.querySelector<HTMLButtonElement>(`[data-testid="${next.testid}"]`)?.focus())
   }
   return (
-    <div className="seg" role="radiogroup" aria-label={label} ref={ref} onKeyDown={onKey}>
+    <div className={`seg${full ? ' seg-full' : ''}`} role="radiogroup" aria-label={label} ref={ref} onKeyDown={onKey}>
       {options.map((o, i) => (
         <button
           key={o.value}

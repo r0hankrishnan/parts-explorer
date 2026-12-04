@@ -30,6 +30,9 @@ export interface CardProps {
   onPreview?: (on: boolean) => void
 }
 
+/** Letter suffixes (7001AW, 7300BW) are NSK's own designations; plain numbers (6001) are ISO series names every maker uses. */
+const nskOnly = (id: string) => /[A-Z]/i.test(id)
+
 const onControl = (t: EventTarget) => t instanceof Element && !!t.closest('button, a, input, select')
 
 export function BearingCard(p: CardProps) {
@@ -54,7 +57,8 @@ export function BearingCard(p: CardProps) {
     <article
       className={cls}
       data-testid={`card-${b.id}`}
-      aria-label={`${b.id}, ${p.fits ? 'fits' : "doesn't fit"}`}
+      aria-label={`${b.id}, ${p.fits ? 'fits' : "doesn't fit"}${p.tried ? ', chosen' : ''}`}
+      aria-current={p.tried || undefined}
       onPointerEnter={(e) => e.pointerType === 'mouse' && p.onPreview?.(true)}
       onPointerLeave={(e) => e.pointerType === 'mouse' && p.onPreview?.(false)}
       onPointerDown={(e) => !onControl(e.target) && p.onDragStart?.(e)}
@@ -69,8 +73,9 @@ export function BearingCard(p: CardProps) {
         <Pill kind="type">{shortType(b.type)}</Pill>
         {p.isNew && (
           <Tooltip text="Fits since your last change">
-            <span tabIndex={0} className="tip-focus">
+            <span className="tip-focus">
               <Pill kind="new" testid={`new-${b.id}`} />
+              <span className="sr-only">, fits since your last change</span>
             </span>
           </Tooltip>
         )}
@@ -79,6 +84,9 @@ export function BearingCard(p: CardProps) {
             text={
               <>
                 <span className="tip-line">Bore housing to {num(b.D)} mm for a light press fit</span>
+                <span className="tip-line">
+                  Load rating {b.Cr} kN{m.estimate ? '; mass estimated from size' : ''}
+                </span>
                 {p.tried && (
                   <span className="tip-line" data-testid={`shoulder-${b.id}`}>
                     {shoulder ?? 'Shoulder sizes: see catalog page'}
@@ -92,7 +100,7 @@ export function BearingCard(p: CardProps) {
               <Information size={16} aria-hidden="true" />
             </button>
           </Tooltip>
-          <Tooltip text={copied ?? 'Copy ID'}>
+          <Tooltip text={copied ?? (nskOnly(b.id) ? 'Copy NSK ID' : 'Copy ID')}>
             <button type="button" className="btn btn-ghost btn-icon btn-sm" data-testid={`copy-${b.id}`} aria-label={`Copy ${b.id}`} onClick={copy}>
               <Copy size={16} aria-hidden="true" />
             </button>
@@ -103,18 +111,24 @@ export function BearingCard(p: CardProps) {
       <div className="card-row card-meta t-small">
         <span className="t-num-sm muted">{dims(b)}</span>
         <Tooltip text="Load rating">
-          <span className="t-num-sm" tabIndex={0} aria-label={`Load rating ${b.Cr} kN`}>
+          <span className="t-num-sm">
+            <span className="sr-only">Load rating </span>
             {b.Cr} kN
           </span>
         </Tooltip>
         {m.estimate ? (
           <Tooltip text="Estimated from size; NSK doesn't list a mass.">
-            <span className="t-num-sm" tabIndex={0}>
+            <span className="t-num-sm">
+              <span className="sr-only">Mass </span>
               {grams(m.g)} <span className="muted">(est.)</span>
+              <span className="sr-only">, estimated from size</span>
             </span>
           </Tooltip>
         ) : (
-          <span className="t-num-sm">{grams(m.g)}</span>
+          <span className="t-num-sm">
+            <span className="sr-only">Mass </span>
+            {grams(m.g)}
+          </span>
         )}
       </div>
       {!p.fits && p.reasons.length > 0 && (

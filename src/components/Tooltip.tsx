@@ -9,7 +9,7 @@ import { tokenPx } from '../styles/token'
 
 type Placement = 'top' | 'bottom'
 
-export function Tooltip({ text, children, placement = 'top', align = 'center' }: { text: ReactNode; children: ReactNode; placement?: Placement; align?: 'center' | 'end' }) {
+export function Tooltip({ text, children, placement = 'top', align = 'center', disabled = false }: { text: ReactNode; children: ReactNode; placement?: Placement; align?: 'center' | 'end'; /** Hide while the control's own popover is open. */ disabled?: boolean }) {
   const id = useId()
   const anchor = useRef<HTMLSpanElement>(null)
   const tip = useRef<HTMLSpanElement>(null)
@@ -18,7 +18,7 @@ export function Tooltip({ text, children, placement = 'top', align = 'center' }:
   const [hover, setHover] = useState(false)
   const [focus, setFocus] = useState(false)
   const [dismissed, setDismissed] = useState(false)
-  const open = (hover || focus) && !dismissed
+  const open = (hover || focus) && !dismissed && !disabled
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null)
   useEffect(() => setMounted(true), [])
 
