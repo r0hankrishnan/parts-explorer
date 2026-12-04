@@ -1,5 +1,5 @@
 // App shell: hash routes (#/, #compare, #styles), top bar, footer. Unknown hashes go to #/.
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Workspace } from './pages/Workspace'
 import { Compare } from './pages/Compare'
 import { StyleGuide } from './pages/StyleGuide'
@@ -10,7 +10,7 @@ import { DebugOverlay } from './debug/DebugOverlay'
 import { Banner } from './components/Banner'
 import { Button } from './components/Button'
 import { Tooltip } from './components/Tooltip'
-import { Compare as CompareIcon, Reset } from './ui/icons'
+import { Compare as CompareIcon, Reset, Settings } from './ui/icons'
 
 type Route = 'workspace' | 'compare' | 'styles'
 const readRoute = (): Route => {
@@ -24,6 +24,11 @@ const readRoute = (): Route => {
 export default function App() {
   const { state, dispatch, corrupt, dismissCorrupt } = useStore()
   const [confirmReset, setConfirmReset] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const closeSettings = useCallback(() => {
+    setSettingsOpen(false)
+    requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-testid="nav-settings"]')?.focus())
+  }, [])
   const [route, setRoute] = useState<Route>(readRoute)
   const [display, setDisplayState] = useState<Display>(loadDisplay)
   const setDisplay = (d: Display) => {
@@ -51,6 +56,20 @@ export default function App() {
             Compare
             <span className="badge" aria-hidden="true">{state.compare.length}</span>
           </a>
+          <Tooltip text="Drawing settings" placement="bottom">
+            <Button
+              variant="ghost"
+              iconOnly
+              testid="nav-settings"
+              aria-label="Drawing settings"
+              aria-pressed={settingsOpen}
+              icon={<Settings size={20} aria-hidden="true" />}
+              onClick={() => {
+                setSettingsOpen(!settingsOpen)
+                if (route !== 'workspace') location.hash = '#/'
+              }}
+            />
+          </Tooltip>
           {confirmReset ? (
             <span className="confirm t-body" role="group" aria-label="Reset workspace?">
               Reset workspace?
@@ -76,7 +95,7 @@ export default function App() {
         </Banner>
       )}
       <main>
-        {route === 'workspace' && <Workspace s={state} dispatch={dispatch} />}
+        {route === 'workspace' && <Workspace s={state} dispatch={dispatch} settingsOpen={settingsOpen} onCloseSettings={closeSettings} />}
         {route === 'compare' && <Compare />}
         {route === 'styles' && <StyleGuide />}
       </main>

@@ -1,5 +1,7 @@
 // S1 Workspace: toolbar, drawing (2D/3D), weights + chart, tray. Screen list S1.
 import { lazy, Suspense, useMemo, useRef, useState } from 'react'
+import { CameraPresets } from '../components/CameraPresets'
+import { DrawingSettings } from '../components/DrawingSettings'
 import { Banner } from '../components/Banner'
 import { FixPanel } from '../components/FixPanel'
 import { Help } from '../components/Help'
@@ -11,6 +13,8 @@ import { WeightsPanel } from '../components/WeightsPanel'
 import { Drawing2D } from '../drawing2d/Drawing2D'
 import { useCardDrag } from '../drawing2d/useCardDrag'
 import { bearingById, materialByName } from '../lib/catalog'
+import { fits as fitsFn } from '../lib/fit'
+import { type Scene3D } from '../three/viewer'
 import { dims } from '../lib/format'
 import { listFor, smallestChangeToFit, type Change } from '../lib/fit'
 import { WIDTH_MAX, WIDTH_MIN } from '../lib/housing'
@@ -24,9 +28,11 @@ export const SHAFT_MAX = 78
 interface Props {
   s: State
   dispatch: (a: Action) => void
+  settingsOpen: boolean
+  onCloseSettings: () => void
 }
 
-export function Workspace({ s, dispatch }: Props) {
+export function Workspace({ s, dispatch, settingsOpen, onCloseSettings }: Props) {
   const tried = bearingById(s.tried) ?? null
   const space = { shaft: s.shaft, bore: s.bore, width: s.width }
   const list = useMemo(() => listFor({ shaft: s.shaft, bore: s.bore, width: s.width }), [s.shaft, s.bore, s.width])
@@ -36,6 +42,14 @@ export function Workspace({ s, dispatch }: Props) {
   const weights = weightsOf(s)
   const result = tried ? tryBearing({ ...space, shaftDensity: shaftMat.density, housingDensity: housingMat.density }, tried) : null
   const fresh = newIds(s)
+  const [no3d, setNo3d] = useState(false)
+  const scene = useMemo<Scene3D>(
+    () => ({
+      shaft: s.shaft, bore: s.bore, width: s.width, shaftMat, housingMat, steel: materialByName('Stainless steel 304'),
+      tried, fits: tried ? fitsFn(tried, { shaft: s.shaft, bore: s.bore, width: s.width }) : true,
+    }),
+    [s.shaft, s.bore, s.width, shaftMat, housingMat, tried],
+  )
 
   // Fix panel can be dismissed; it comes back when the drawing or the tried bearing changes.
   const fixKey = `${s.tried}|${s.bore}|${s.width}`
@@ -85,7 +99,13 @@ export function Workspace({ s, dispatch }: Props) {
           onCommit={(v) => dispatch({ type: 'load', load: v })}
         />
         <Segmented label="Drawing" value={s.view} onChange={(view) => dispatch({ type: 'view', view })} options={[{ value: '2d', label: '2D', testid: 'view-2d' }, { value: '3d', label: '3D', testid: 'view-3d' }]} />
+        {s.view === '3d' && <CameraPresets value={s.cam} onChange={(cam) => dispatch({ type: 'cam', cam })} />}
       </div>
+      {no3d && (
+        <Banner kind="warning" testid="banner-no3d" onClose={() => setNo3d(false)}>
+          3D isn't available in this browser. The 2D drawing has everything.
+        </Banner>
+      )}
       <div className="workspace">
         <div className="left-col">
           <section className="panel drawing-panel" aria-label="Drawing">
@@ -113,9 +133,22 @@ export function Workspace({ s, dispatch }: Props) {
                   onDragEnd={() => dispatch({ type: 'dragEnd' })}
                 />
               ) : (
-                <Suspense fallback={<div className="skeleton t-body muted">Loading 3D view</div>}>
-                  <View3DSlot dropActive={!!cardDrag.drag?.over} />
-                </Suspense>
+                <div className={`drawing3d${cardDrag.drag?.over ? ' is-drop' : ''}`}>
+                  {cardDrag.drag?.over && <div className="drop-3d" data-testid="drop-target" />}
+                  <Suspense fallback={<div className="skeleton t-body muted" data-testid="loading-3d">Loading 3D view</div>}>
+                    <Viewer3D
+                      scene={scene}
+                      cam={s.cam}
+                      onUnavailable={() => {
+                        setNo3d(true)
+                        dispatch({ type: 'view', view: '2d' })
+                      }}
+                    />
+                  </Suspense>
+                  <div className="view3d-note">
+                    <Banner>Drag the housing wall in 2D</Banner>
+                  </div>
+                </div>
               )}
             </div>
             {result?.fix && dismissed !== fixKey && (
@@ -139,6 +172,9 @@ export function Workspace({ s, dispatch }: Props) {
             <section className="panel" aria-label="Fits vs. bore" data-testid="chart-slot" />
           </div>
         </div>
+        {settingsOpen ? (
+          <DrawingSettings onClose={onCloseSettings} />
+        ) : (
         <Tray
           list={list}
           shaft={s.shaft}
@@ -156,6 +192,7 @@ export function Workspace({ s, dispatch }: Props) {
           onUseShaft={(n) => dispatch({ type: 'shaft', shaft: n })}
           onApplyChange={applyChange}
         />
+        )}
       </div>
       {ghost && cardDrag.drag && (
         <div className="drag-ghost" style={{ left: cardDrag.drag.x + 12, top: cardDrag.drag.y + 12 }} aria-hidden="true">
@@ -168,12 +205,3 @@ export function Workspace({ s, dispatch }: Props) {
 }
 
 const Viewer3D = lazy(() => import('../three/Viewer3D'))
-
-function View3DSlot({ dropActive }: { dropActive: boolean }) {
-  return (
-    <div className={`drawing3d${dropActive ? ' is-drop' : ''}`}>
-      <Viewer3D />
-      <Banner>Drag the housing wall in 2D</Banner>
-    </div>
-  )
-}

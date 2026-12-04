@@ -30,3 +30,13 @@ Automated: `npm run e2e` (Playwright, `e2e/drag.spec.ts`) drags both handles 20 
 6. "View catalog page" on 6001 opens nsk.com in a new tab; 7001AW says "View series page".
 7. Type 11 in Shaft and press Enter: the tray shows "No bearing has an 11 mm bore." with Use 10 mm / Use 12 mm. Click Use 12 mm.
 8. Also try: Copy on a card (tooltip "Copied"), type 100 in Load (every card gets "Rating below your load"), drag the bore to 20 ("Nothing fits yet." + "Set bore to 28 mm").
+
+## Phase 4: 3D view + Drawing settings panel
+Automated: `e2e/view3d.spec.ts` (presets, lazy 3D, settings persist/reset/Esc) passed. three.js is a separate lazy chunk (main 213 kB, 3D 491 kB). Headless Chromium (software GL) ran the 3D view at 56–60 fps. In headless runs, Chromium prints "GPU stall due to ReadPixels" warnings while Playwright takes screenshots; those come from the screenshot capture, not the app.
+1. Click **3D** (toolbar). "Loading 3D view" shows briefly the first time. Click Iso, Front, Right, Top: each camera move takes about 0.4 s. "More" opens Bottom, Back, Left.
+2. In 2D, Try 6201 and Apply fix (bore 32). Switch to 3D and click **Right**: three closed circles (shaft 12, bearing 32, housing 50) in true proportion; the cutaway closes in Right/Left (D8).
+3. In 2D, drag the bore past 44; switch to 3D: the housing is bigger. In 3D, change Shaft or Width by typing: the model updates immediately.
+4. With `?debug`, orbit the model by dragging: the debug box shows fps ≥ 30.
+5. Click the **Settings** (gear) icon in the top bar: Drawing settings replaces the tray; drag Outline weight and change Lower half (2D) or Metalness (3D) and watch the drawing change with the panel open. Close (or Esc), reload, reopen: the values are kept. **Reset to defaults** restores them.
+6. Optional: drag a card's grip onto the 3D canvas: it's tried (same as in 2D).
+Design note: the overflow button for Bottom/Back/Left is labeled "More" (the style guide names the overflow but not its label).

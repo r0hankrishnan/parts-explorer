@@ -9,9 +9,10 @@ export function WeightsPanel({ w, ref0, shaft, hasBearing }: { w: Weights; ref0:
       <span className="t-body">{label}</span>
       <span className={big ? 't-num-lg' : 't-num'}>
         {key === 'bearing' && !hasBearing ? <span className="muted">none</span> : grams(w[key])}
+        {key === 'bearing' && hasBearing && w.bearingEstimate && ' '}
         {key === 'bearing' && hasBearing && w.bearingEstimate && (
           <Tooltip text="Estimated from size; NSK doesn't list a mass.">
-            <span className="muted t-small" tabIndex={0}> (est.)</span>
+            <span className="muted t-small" tabIndex={0}>(est.)</span>
           </Tooltip>
         )}
       </span>
