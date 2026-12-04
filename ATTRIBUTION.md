@@ -32,6 +32,7 @@ Bearing dimensions follow standard ISO dimension series. Load ratings are approx
 Per-phase log (fill in as you go):
 - Phase 1 (2026-12-04): numbers engine in src/lib (catalog.ts, fit.ts, housing.ts, weight.ts, shaft.ts, tryBearing.ts, format.ts) with 23 named Vitest tests in src/lib/__tests__/; old catalog.ts and its tests deleted; temporary src/legacy/adapter.ts so the old UI compiles; .stylelintrc.json and the Pages workflow recreated from docs/repo-setup.md.
 - Phase 2 (2026-12-04): 2D half-section drawing in SVG mm units (src/drawing2d: Drawing2D.tsx, useSvgDrag.ts, geometry.ts) with getScreenCTM drag, pointer capture on the svg and keyboard sliders; new store (src/state, key bfe:v2); new Workspace shell and app.css on tokens; ?debug overlay (src/debug); Playwright tracking test e2e/drag.spec.ts (3 tests).
+- Phase 3 (2026-12-04): components on tokens and Carbon icons (Button, NumberField, Select, Segmented, Pill, Tooltip, Help, Banner, BearingCard, Tray, FixPanel, WeightsPanel), Try and card drag-and-drop (useCardDrag), Apply fix with "New" cards, catalog/series links, Copy ID, load and shoulder lines, top bar with Compare and Reset; deleted the Setup screen, hover preview, old 3D viewer and src/styles/legacy; CI runs npm run check. e2e/workspace.spec.ts (5 tests).
 
 ## Data
 Bearing dimensions, load ratings, masses and links: NSK online catalog (nsk.com), collected by the team (src/data/catalog.json). Fonts: IBM Plex (SIL OFL). Icons: IBM Carbon (Apache 2.0). 3D: three.js (MIT).

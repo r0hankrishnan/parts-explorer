@@ -7,6 +7,10 @@ import { useStore } from './state/useStore'
 import { DisplayContext } from './state/displayContext'
 import { loadDisplay, saveDisplay, type Display } from './styles/display'
 import { DebugOverlay } from './debug/DebugOverlay'
+import { Banner } from './components/Banner'
+import { Button } from './components/Button'
+import { Tooltip } from './components/Tooltip'
+import { Compare as CompareIcon, Reset } from './ui/icons'
 
 type Route = 'workspace' | 'compare' | 'styles'
 const readRoute = (): Route => {
@@ -18,7 +22,8 @@ const readRoute = (): Route => {
 }
 
 export default function App() {
-  const { state, dispatch } = useStore()
+  const { state, dispatch, corrupt, dismissCorrupt } = useStore()
+  const [confirmReset, setConfirmReset] = useState(false)
   const [route, setRoute] = useState<Route>(readRoute)
   const [display, setDisplayState] = useState<Display>(loadDisplay)
   const setDisplay = (d: Display) => {
@@ -40,14 +45,43 @@ export default function App() {
         <a href="#/" className="t-title app-title" data-testid="app-title">
           Bearing Fit Explorer
         </a>
+        <div className="topbar-actions">
+          <a className="btn btn-ghost" href="#compare" data-testid="nav-compare" aria-label={`Compare, ${state.compare.length} of 3`}>
+            <CompareIcon size={16} aria-hidden="true" />
+            Compare
+            <span className="badge" aria-hidden="true">{state.compare.length}</span>
+          </a>
+          {confirmReset ? (
+            <span className="confirm t-body" role="group" aria-label="Reset workspace?">
+              Reset workspace?
+              <Button variant="primary" size="sm" testid="reset-confirm" onClick={() => { dispatch({ type: 'reset' }); setConfirmReset(false); location.hash = '#/' }}>
+                Reset
+              </Button>
+              <Button variant="ghost" size="sm" testid="reset-cancel" onClick={() => setConfirmReset(false)}>
+                Cancel
+              </Button>
+            </span>
+          ) : (
+            <Tooltip text="Reset workspace" placement="bottom">
+              <Button variant="ghost" testid="reset" icon={<Reset size={16} aria-hidden="true" />} onClick={() => setConfirmReset(true)}>
+                Reset
+              </Button>
+            </Tooltip>
+          )}
+        </div>
       </header>
+      {corrupt && (
+        <Banner testid="banner-corrupt" onClose={dismissCorrupt}>
+          Couldn't restore your last session. Started fresh.
+        </Banner>
+      )}
       <main>
         {route === 'workspace' && <Workspace s={state} dispatch={dispatch} />}
         {route === 'compare' && <Compare />}
         {route === 'styles' && <StyleGuide />}
       </main>
       <footer className="footer">
-        <span data-testid="disclaimer">Size check only. Confirm load, speed and fits in the NSK catalog.</span>
+        <span>Size check only. Confirm load, speed and fits in the NSK catalog.</span>
         <a href="#styles">Styles</a>
       </footer>
       <DebugOverlay />

@@ -19,3 +19,14 @@ Automated: `npm run e2e` (Playwright, `e2e/drag.spec.ts`) drags both handles 20 
 5. Press Tab until the bore handle has a focus ring, then press ↑ three times: the readout goes Bore 28 → 31 mm. Shift+↑ adds 5.
 6. Drag the width handle (on the right side face) to 8: the "Width 8 mm" readout and the tray list update while you drag.
 7. Resize the window, then drag again. The handle still sits under the cursor (no drift).
+
+## Phase 3: Tray, Try, drag-and-drop, fix panel, weights + style migration
+`npm run check` is fully green (legacy folder deleted, LEGACY_FILES empty); CI now runs `npm run check`. Automated: `npm run e2e` (`e2e/workspace.spec.ts`) covers steps 1–7; all passed in this run.
+1. At the default 12 / 28 / 10, the tray count reads "2 fit · 4 near misses"; the 6201 card is in Near misses (grey) with "Outer diameter 4 mm too big".
+2. Drag the bore handle up to 34. The count changes to "4 fit · 2 near misses" **while you drag**, and 6201 and 7201AW show a "New" pill and a teal border.
+3. Drag back to 28. Click **Try** on 6001: it's drawn in teal; Weights reads Assembly 110.2 g with +20.5 g.
+4. Click **Try** on 6201: amber rings, hatched overlap, the pill "Outer diameter 4 mm too big" on the drawing, and the fix panel: "Fix: bore at least 32 mm", Housing 36.4 g → 31.3 g, Assembly → 121.6 g, Bearings that fit 2 → 4, Outside diameter stays 50 mm. Click **Apply fix**: the bearing turns teal and the bore is 32.
+5. Drag the 6301 card's grip (⋮⋮ at its top left) onto the drawing: the housing bore lights up as a drop target; release: amber with both reasons. Start another drag and press Esc: nothing changes.
+6. "View catalog page" on 6001 opens nsk.com in a new tab; 7001AW says "View series page".
+7. Type 11 in Shaft and press Enter: the tray shows "No bearing has an 11 mm bore." with Use 10 mm / Use 12 mm. Click Use 12 mm.
+8. Also try: Copy on a card (tooltip "Copied"), type 100 in Load (every card gets "Rating below your load"), drag the bore to 20 ("Nothing fits yet." + "Set bore to 28 mm").

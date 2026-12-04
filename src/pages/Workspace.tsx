@@ -1,58 +1,179 @@
-// S1 Workspace: top bar, toolbar, drawing (2D/3D), weights + chart, tray. Screen list S1.
-import { useMemo } from 'react'
+// S1 Workspace: toolbar, drawing (2D/3D), weights + chart, tray. Screen list S1.
+import { lazy, Suspense, useMemo, useRef, useState } from 'react'
+import { Banner } from '../components/Banner'
+import { FixPanel } from '../components/FixPanel'
+import { Help } from '../components/Help'
 import { NumberField } from '../components/NumberField'
-import { MaterialSelect } from '../components/Select'
 import { Segmented } from '../components/Segmented'
+import { MaterialSelect } from '../components/Select'
+import { Tray } from '../components/Tray'
+import { WeightsPanel } from '../components/WeightsPanel'
 import { Drawing2D } from '../drawing2d/Drawing2D'
+import { useCardDrag } from '../drawing2d/useCardDrag'
 import { bearingById, materialByName } from '../lib/catalog'
-import { listFor } from '../lib/fit'
+import { dims } from '../lib/format'
+import { listFor, smallestChangeToFit, type Change } from '../lib/fit'
 import { WIDTH_MAX, WIDTH_MIN } from '../lib/housing'
-import { type Action, type State } from '../state/store'
+import { shaftStatus } from '../lib/shaft'
+import { tryBearing } from '../lib/tryBearing'
+import { MAX_COMPARE, newIds, weightsOf, type Action, type State } from '../state/store'
 
 export const SHAFT_MIN = 1
 export const SHAFT_MAX = 78
 
-export function Workspace({ s, dispatch }: { s: State; dispatch: (a: Action) => void }) {
+interface Props {
+  s: State
+  dispatch: (a: Action) => void
+}
+
+export function Workspace({ s, dispatch }: Props) {
   const tried = bearingById(s.tried) ?? null
-  const list = useMemo(() => listFor(s), [s])
+  const space = { shaft: s.shaft, bore: s.bore, width: s.width }
+  const list = useMemo(() => listFor({ shaft: s.shaft, bore: s.bore, width: s.width }), [s.shaft, s.bore, s.width])
+  const status = shaftStatus(s.shaft)
+  const shaftMat = materialByName(s.shaftMat)
+  const housingMat = materialByName(s.housingMat)
+  const weights = weightsOf(s)
+  const result = tried ? tryBearing({ ...space, shaftDensity: shaftMat.density, housingDensity: housingMat.density }, tried) : null
+  const fresh = newIds(s)
+
+  // Fix panel can be dismissed; it comes back when the drawing or the tried bearing changes.
+  const fixKey = `${s.tried}|${s.bore}|${s.width}`
+  const [dismissed, setDismissed] = useState<string | null>(null)
+
+  const dropRef = useRef<HTMLDivElement>(null)
+  const cardDrag = useCardDrag(dropRef, (id) => dispatch({ type: 'try', id }))
+  const ghost = cardDrag.drag ? bearingById(cardDrag.drag.id) : null
+
+  const applyChange = (c: Change) => {
+    dispatch({ type: 'changeStart' })
+    if (c.bore !== undefined) dispatch({ type: 'bore', bore: c.bore })
+    if (c.width !== undefined) dispatch({ type: 'width', width: c.width })
+  }
+
   return (
     <>
       <div className="toolbar" role="toolbar" aria-label="Joint size and materials">
         <NumberField label="Shaft" testid="field-shaft" value={s.shaft} unit="mm" min={SHAFT_MIN} max={SHAFT_MAX} step={1} decimals={1} ruler onCommit={(v) => v !== null && dispatch({ type: 'shaft', shaft: v })} />
-        <NumberField label="Width" testid="field-width" value={s.width} unit="mm" min={WIDTH_MIN} max={WIDTH_MAX} step={1} decimals={0} ruler onCommit={(v) => { if (v !== null) { dispatch({ type: 'changeStart' }); dispatch({ type: 'width', width: v }) } }} />
+        <NumberField
+          label="Width"
+          testid="field-width"
+          value={s.width}
+          unit="mm"
+          min={WIDTH_MIN}
+          max={WIDTH_MAX}
+          step={1}
+          decimals={0}
+          ruler
+          help={<Help term="Width" />}
+          onCommit={(v) => v !== null && applyChange({ width: v })}
+        />
         <MaterialSelect label="Shaft material" testid="select-shaft-mat" value={s.shaftMat} onChange={(name) => dispatch({ type: 'material', part: 'shaft', name })} />
         <MaterialSelect label="Housing material" testid="select-housing-mat" value={s.housingMat} onChange={(name) => dispatch({ type: 'material', part: 'housing', name })} />
+        <NumberField
+          label="Load"
+          testid="field-load"
+          value={s.load}
+          unit="kN"
+          min={0.1}
+          max={1000}
+          step={0.1}
+          decimals={1}
+          optional
+          placeholder="Optional"
+          help={<Help term="Load" />}
+          onCommit={(v) => dispatch({ type: 'load', load: v })}
+        />
         <Segmented label="Drawing" value={s.view} onChange={(view) => dispatch({ type: 'view', view })} options={[{ value: '2d', label: '2D', testid: 'view-2d' }, { value: '3d', label: '3D', testid: 'view-3d' }]} />
       </div>
       <div className="workspace">
         <div className="left-col">
           <section className="panel drawing-panel" aria-label="Drawing">
-            <div className="drawing-area">
-              <Drawing2D
-                shaft={s.shaft}
-                bore={s.bore}
-                width={s.width}
-                shaftColor={materialByName(s.shaftMat).color}
-                housingColor={materialByName(s.housingMat).color}
-                tried={tried}
-                showReadout={s.hint}
-                onBore={(bore) => dispatch({ type: 'bore', bore })}
-                onWidth={(width) => dispatch({ type: 'width', width })}
-                onChangeStart={() => dispatch({ type: 'changeStart' })}
-                onDragEnd={() => dispatch({ type: 'dragEnd' })}
-              />
+            {s.hint && (
+              <div className="hint t-small" data-testid="hint">
+                <span><b>1</b>Set shaft</span>
+                <span><b>2</b>Drag the housing wall</span>
+                <span><b>3</b>Try a bearing</span>
+              </div>
+            )}
+            <div className="drawing-area" ref={dropRef}>
+              {s.view === '2d' ? (
+                <Drawing2D
+                  shaft={s.shaft}
+                  bore={s.bore}
+                  width={s.width}
+                  shaftColor={shaftMat.color}
+                  housingColor={housingMat.color}
+                  tried={tried}
+                  showReadout={s.hint}
+                  dropActive={!!cardDrag.drag?.over}
+                  onBore={(bore) => dispatch({ type: 'bore', bore })}
+                  onWidth={(width) => dispatch({ type: 'width', width })}
+                  onChangeStart={() => dispatch({ type: 'changeStart' })}
+                  onDragEnd={() => dispatch({ type: 'dragEnd' })}
+                />
+              ) : (
+                <Suspense fallback={<div className="skeleton t-body muted">Loading 3D view</div>}>
+                  <View3DSlot dropActive={!!cardDrag.drag?.over} />
+                </Suspense>
+              )}
             </div>
+            {result?.fix && dismissed !== fixKey && (
+              <FixPanel
+                t={result}
+                onApply={() => {
+                  dispatch({ type: 'applyFix' })
+                  setDismissed(null)
+                }}
+                onClose={() => setDismissed(fixKey)}
+              />
+            )}
+            {result && result.fits && (
+              <p className="sr-only" aria-live="polite">
+                {result.bearing.id} fits
+              </p>
+            )}
           </section>
+          <div className="below">
+            <WeightsPanel w={weights} ref0={s.ref} shaft={s.shaft} hasBearing={!!tried} />
+            <section className="panel" aria-label="Fits vs. bore" data-testid="chart-slot" />
+          </div>
         </div>
-        <aside className="panel" aria-label="Bearings">
-          <h2 className="t-heading">Bearings</h2>
-          <p className="t-num-sm muted" data-testid="tray-count">{list.fits.length} fit · {list.near.length} near misses</p>
-          <ul>
-            {list.fits.map((r) => <li key={r.bearing.id}>{r.bearing.id}</li>)}
-            {list.near.map((r) => <li key={r.bearing.id} className="muted">{r.bearing.id}: {r.reasons.join(' · ')}</li>)}
-          </ul>
-        </aside>
+        <Tray
+          list={list}
+          shaft={s.shaft}
+          status={status}
+          tried={s.tried}
+          newIds={fresh}
+          load={s.load}
+          compare={s.compare}
+          compareFull={s.compare.length >= MAX_COMPARE}
+          dragging={cardDrag.drag?.id ?? null}
+          smallest={status.kind === 'standard' ? smallestChangeToFit(space) : null}
+          onTry={(id) => dispatch({ type: 'try', id })}
+          onCompare={(id) => dispatch({ type: 'compare', id })}
+          onGripDown={cardDrag.start}
+          onUseShaft={(n) => dispatch({ type: 'shaft', shaft: n })}
+          onApplyChange={applyChange}
+        />
       </div>
+      {ghost && cardDrag.drag && (
+        <div className="drag-ghost" style={{ left: cardDrag.drag.x + 12, top: cardDrag.drag.y + 12 }} aria-hidden="true">
+          <span className="t-num-md">{ghost.id}</span>
+          <span className="t-num-sm muted">{dims(ghost)}</span>
+        </div>
+      )}
     </>
+  )
+}
+
+const Viewer3D = lazy(() => import('../three/Viewer3D'))
+
+function View3DSlot({ dropActive }: { dropActive: boolean }) {
+  return (
+    <div className={`drawing3d${dropActive ? ' is-drop' : ''}`}>
+      <Viewer3D />
+      <Banner>Drag the housing wall in 2D</Banner>
+    </div>
   )
 }

@@ -6,8 +6,6 @@ import { COLORS, SIZES, CONTRAST, ICONS } from '../src/styles/tokens.manifest';
 // Old prototype files that still use old token names. Phase 3 migrates them and must EMPTY this list
 // (and delete src/styles/legacy/). Never add a new file here.
 export const LEGACY_FILES: string[] = [
-  'src/pages/Compare.tsx',
-  'src/pages/StyleGuide.tsx',
 ];
 
 const css = readFileSync('src/styles/tokens.css', 'utf8');
