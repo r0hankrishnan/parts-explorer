@@ -40,6 +40,8 @@ test('workspace tooltips (tray, toolbar, drawing, top bar) are readable', async 
 })
 
 test('drawing settings and 3D tooltips are readable', async ({ page }) => {
+  // Hovers every tooltip while software-rendered 3D runs: about 25-30 s on its own, so it needs more than the 30 s default.
+  test.setTimeout(90000)
   await page.getByTestId('view-3d').click()
   await page.getByTestId('nav-settings').click()
   await checkAll(page, 'settings')

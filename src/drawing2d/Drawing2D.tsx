@@ -196,11 +196,12 @@ export function Drawing2D(p: Drawing2DProps) {
 
           {k.dimensions === 'show' && (
             <g className="dims">
+              {/* Lines first, labels last: a label's white backing breaks any dimension line behind it (drafting convention). */}
               <line x1={W / 2 + u(28)} y1={-b / 2} x2={W / 2 + u(28)} y2={b / 2} {...thin} markerStart="url(#arrow)" markerEnd="url(#arrow)" />
-              {label(W / 2 + u(34), -b / 4, `Housing bore Ø ${b} mm`, 'start')}
               <line x1={W / 2 + u(16) + SHAFT_LENGTH_MM / 4} y1={-O / 2} x2={W / 2 + u(16) + SHAFT_LENGTH_MM / 4} y2={O / 2} {...thin} markerStart="url(#arrow)" markerEnd="url(#arrow)" />
-              {label(W / 2 + u(22) + SHAFT_LENGTH_MM / 4, O / 4, `Outside Ø ${O} mm${grew ? ' (grew)' : ''}`, 'start', 'od-label')}
               <line x1={-W / 2} y1={-O / 2 - u(18)} x2={W / 2} y2={-O / 2 - u(18)} {...thin} markerStart="url(#arrow)" markerEnd="url(#arrow)" />
+              {label(W / 2 + u(34), -b / 4, `Housing bore Ø ${b} mm`, 'start')}
+              {label(W / 2 + u(22) + SHAFT_LENGTH_MM / 4, O / 4, `Outside Ø ${O} mm${grew ? ' (grew)' : ''}`, 'start', 'od-label')}
               {label(0, -O / 2 - u(36), `Width ${W} mm`, 'middle')}
             </g>
           )}
