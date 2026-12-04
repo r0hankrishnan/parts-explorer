@@ -150,3 +150,10 @@ On http://localhost:5173/, Import › Choose file (or drop) each file from e2e/f
 3. arm-joint-parameters.csv: 15, 35, 11 and 6202. fusion-parameters.csv: 12, 34, 9. out-of-range.txt: bore set to 80, width to 25.
 4. partly-broken.txt: two amber warnings in the popover ("…so the bore stays 28 mm"); Apply: an amber banner under the top bar names partly-broken.txt and the values that stayed; Close removes it.
 5. broken.txt, meeting-notes.txt, empty.txt, parameters.xlsx, old-format.xls, photo-renamed.txt: one clear error line each, no Apply button, nothing changes.
+
+## Follow-up: Housing bore Ø field (D17, style guide v1.8)
+On http://localhost:5173/ at about 1280 px wide:
+1. The toolbar is one row: Shaft, Housing bore Ø, Width, the two materials, Load, 2D/3D. The drawing's dimension reads "Housing bore Ø 28 mm".
+2. Type 34 in Housing bore Ø and press Enter: the wall moves, 4 fit, the chart marker moves to 34.
+3. Drag the housing wall to 30: the field shows 30 while you drag. Type 8: it's refused (the bore can't be smaller than shaft + 2).
+4. Set Shaft to 12.7: the value fits in its field without clipping.

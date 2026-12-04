@@ -20,7 +20,7 @@ import { fits as fitsFn } from '../lib/fit'
 import { type Scene3D } from '../three/viewer'
 import { dims } from '../lib/format'
 import { listFor, smallestChangeToFit, type Change } from '../lib/fit'
-import { WIDTH_MAX, WIDTH_MIN } from '../lib/housing'
+import { BORE_MAX, boreMin, WIDTH_MAX, WIDTH_MIN } from '../lib/housing'
 import { SHAFT_MAX, SHAFT_MIN, shaftStatus } from '../lib/shaft'
 import { tryBearing } from '../lib/tryBearing'
 import { Draggable } from '../ui/icons'
@@ -94,6 +94,18 @@ export function Workspace({ s, dispatch, settingsOpen, onCloseSettings }: Props)
     <>
       <div className="toolbar" role="toolbar" aria-label="Joint size and materials">
         <NumberField label="Shaft" testid="field-shaft" value={s.shaft} unit="mm" min={SHAFT_MIN} max={SHAFT_MAX} step={1} decimals={1} ruler onCommit={(v) => v !== null && dispatch({ type: 'shaft', shaft: v })} />
+        <NumberField
+          label="Housing bore Ø"
+          testid="field-bore"
+          value={s.bore}
+          unit="mm"
+          min={Math.ceil(boreMin(s.shaft))}
+          max={BORE_MAX}
+          step={1}
+          decimals={0}
+          ruler
+          onCommit={(v) => v !== null && applyChange({ bore: v })}
+        />
         <NumberField
           label="Width"
           testid="field-width"

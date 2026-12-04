@@ -147,9 +147,11 @@ a { color: var(--color-primary); }
 }
 .field-box:focus-within { outline: var(--border-w-emph) solid var(--color-primary); outline-offset: var(--border-w-emph); }
 .field-box input {
-  width: 64px; border: 0; outline: 0; background: transparent; color: var(--color-text); padding: 0;
+  width: 44px; border: 0; outline: 0; background: transparent; color: var(--color-text); padding: 0;
   font: var(--weight-medium) var(--size-14)/var(--lh-20) var(--font-mono);
 }
+/* Sized for "12.7" in Mono 14; a field with a placeholder ("Optional") keeps 64 px. */
+.field-box input.is-wide { width: 64px; }
 .field-box input::placeholder { color: var(--color-text-muted); font-family: var(--font-sans); font-weight: var(--weight-regular); }
 .field.is-invalid .field-box { border-color: var(--color-conflict); }
 .field-error { display: flex; align-items: center; gap: var(--space-1); color: var(--color-conflict-strong); font: var(--weight-regular) var(--size-13)/var(--lh-18) var(--font-sans); }

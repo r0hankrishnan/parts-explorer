@@ -143,12 +143,14 @@ Rules:
 - Top bar: 56 px tall. App name on the left; on the right, Compare (with count) and Reset; the Styles link sits in the footer and shows only with `?debug` (v1.6: #styles is a course page, not for users; the route still works).
 - Toolbar row (48 px), from left to right:
   1. Shaft (number field)
-  2. Width (number field)
-  3. Shaft material (select)
-  4. Housing material (select)
-  5. Load, optional (number field)
-  6. 2D/3D segmented control
-  7. View presets (3D only)
+  2. Housing bore Ø (number field, v1.8: kept in step with the bore handle)
+  3. Width (number field)
+  4. Shaft material (select)
+  5. Housing material (select)
+  6. Load, optional (number field)
+  7. 2D/3D segmented control
+  8. View presets (3D only)
+- At 1280 px and wider the toolbar is one row (2D view); at 1024 it wraps to two.
 - Main grid: `minmax(560px, 1fr) 384px`. The left column holds the drawing (flexible height, at least 360 px), then a row with Weights (1/2) and the "Fits vs. bore" chart (1/2). The right column is the tray, scrolling on its own, full height.
 - Supported widths are 1024 to 2560 px. Below 1100 px the tray is 320 px. Below 1024 px the app keeps a minimum width of 1024 and the page scrolls sideways (laptop target; the assignment says "UI is on the correct device").
 
@@ -238,9 +240,10 @@ Every component supports: default, hover, focus-visible (2 px `--color-primary` 
 | Tonal | bg primary-light, text primary | border primary | Selected segment; **Add to compare** |
 | Ghost | transparent, text primary | bg primary-light | **View catalog page** + Launch on tray cards; Reset; Copy; Close |
 
-### 8.2 Number field (Shaft, Width, Load)
-- 32 px tall; 1 px `border-strong`; `radius-sm`; surface background. Label above in `--type-body`. Value in `--type-num`; unit suffix ("mm", "kN") in `text-muted`; Ruler prefix for Shaft and Width; Subtract/Add 24 px ghost steppers.
-- Keyboard: ↑/↓ step 1 (Shaft and Width) or 0.1 (Load); Shift adds ×5. Typing commits on Enter or blur.
+### 8.2 Number field (Shaft, Housing bore Ø, Width, Load)
+- 32 px tall; 1 px `border-strong`; `radius-sm`; surface background. Label above in `--type-body`. Value in `--type-num`; unit suffix ("mm", "kN") in `text-muted`; Ruler prefix for Shaft, Housing bore Ø and Width; the input is 44 px wide (fits "12.7"), or 64 px when it has a placeholder (Load); Subtract/Add 24 px ghost steppers.
+- Housing bore Ø (v1.8): whole mm, shaft + 2 to 80 mm, the same limits as the handle; typing a value is the same change as a drag (the list, chart, weights and fix panel follow).
+- Keyboard: ↑/↓ step 1 (Shaft, Housing bore Ø and Width) or 0.1 (Load); Shift adds ×5. Typing commits on Enter or blur.
 - **Invalid:** border `conflict`, plus a WarningAlt and a 13 px message in `conflict-strong` under the field.
 - **Non-standard shaft (11 mm, 12.5 mm):** the field isn't red (the value is legal), and the tray shows the non-standard-shaft empty state (§10).
 - Load is optional: placeholder "Optional", with a Help tooltip: "The force the bearing has to carry, in kN. Leave blank if you don't know it." (B1, I1; v1.6, was developer-facing wording)
@@ -352,7 +355,7 @@ Info: primary-light background with Information icon and text. Warning: conflict
 - **Handle behavior:**
   - **While dragging, the handle follows the cursor exactly** (R4: within 2 px). The *values* (readout, list, chart, weights) use the nearest whole mm. On release, the handle snaps to that whole mm. A snapped handle would lag up to ½ mm, which is about 4 px at 1920 px wide and breaks R4. ↑/↓ or ←/→ move 1 mm; Shift moves 5 mm. `role="slider"` with `aria-valuetext` "Housing bore 28 millimetres".
   - Bore range: shaft + 2 to 80 mm. Width range: 4 to 25 mm. (R4 "never smaller than the shaft"; the largest catalog D is 72)
-- **Dimension lines:** 1 px line with 6 px arrowheads. Labels in Mono 13 with a white backing: bore Ø, width and outside Ø. The outside Ø label turns into "Outside Ø 52 mm (grew)" while it's above 50. (R3 update)
+- **Dimension lines:** 1 px line with 6 px arrowheads. Labels in Mono 13 with a white backing: "Housing bore Ø 28 mm" (v1.8, was "Bore Ø28 mm"), width and outside Ø. The outside Ø label turns into "Outside Ø 52 mm (grew)" while it's above 50. (R3 update)
 - **Preview (D11):** while a card is hovered (or its Try button focused) for 150 ms, that bearing is drawn as a ghost in place of the tried bearing: rings stroked 1.5 px with a 5-3 mm dash and no fill, balls unfilled, in fit or conflict color. No overlap hatch, conflict pill or fix panel. It disappears when the pointer leaves the card. In 3D the previewed bearing renders like a tried one.
 - **Drop target** (while dragging a card): the housing-bore area gets a primary-light fill and a 1.5 px dashed primary outline. (R4)
 - **Canvas:** surface background, `radius-md`, 1 px border-subtle, no grid.
@@ -433,6 +436,7 @@ A small, out-of-the-way panel for adjusting how the 2D and 3D drawings look. It'
 - **Tests:** every default equals this table; every value is clamped to its range; a corrupt saved value falls back to the default.
 
 ## 15. Change log
+- v1.8 (Dec 4): D17 Housing bore Ø number field in the toolbar (§4, §8.2); dimension label "Housing bore Ø 28 mm" (§9); narrower number inputs so the toolbar stays one row at 1280.
 - v1.7 (Dec 4): import error states and the unreadable-value warning (§8.13, §10).
 - v1.6 (Dec 4): D15 CAD import/export (§8.13, Export icon, 18 icons); D16 sample bearing in Drawing settings (§16); app mark and favicon (§7.1); screen-reader rules (§13); containment rule and check (§4); fix panel margin 16 on all sides; Load help copy; Styles link only with ?debug; "Copy NSK ID"; all 7 preset views shown, no overflow menu (§12).
 - v1.5 (Dec 4): D13 click a card to choose it (drag kept, no grip); D14 load panel (§8.8b) and the card load line with numbers; no middle dots anywhere (§11); tooltips in a top layer (§8.11); Drawing settings show one view at a time (§16); 3D wheel zoom (§12); "New" clears when a bearing is chosen (§8.6).

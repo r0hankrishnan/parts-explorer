@@ -90,6 +90,7 @@ export function NumberField(p: Props) {
           id={id}
           data-testid={p.testid}
           type="text"
+          className={p.placeholder ? 'is-wide' : undefined}
           inputMode="decimal"
           value={text}
           placeholder={p.placeholder}

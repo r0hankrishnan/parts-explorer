@@ -128,3 +128,23 @@ test('D14 a bearing rated below the load explains it and offers stronger ones', 
   await expect(page.getByTestId('card-7201AW')).toHaveClass(/is-tried/)
   await expect(page.getByTestId('load-panel')).toHaveCount(0)
 })
+
+test('D17 the housing bore field and the drag handle stay in step', async ({ page }) => {
+  await fresh(page)
+  const field = page.getByTestId('field-bore')
+  await expect(field).toHaveValue('28')
+  await field.fill('34')
+  await field.press('Enter')
+  await expect(page.getByTestId('handle-bore')).toHaveAttribute('aria-valuenow', '34')
+  await expect(page.getByTestId('tray-count')).toHaveText('4 fit, 2 near misses')
+  await expect(page.getByTestId('drawing-2d')).toContainText('Housing bore Ø 34 mm')
+  await dragBoreTo(page, 30)
+  await expect(field).toHaveValue('30')
+  // Below shaft + 2 is refused like the drag; Shift+Arrow steps 5 mm.
+  await field.fill('8')
+  await field.press('Enter')
+  await expect(page.getByTestId('handle-bore')).toHaveAttribute('aria-valuenow', '30')
+  await field.fill('30')
+  await field.press('Shift+ArrowUp')
+  await expect(page.getByTestId('handle-bore')).toHaveAttribute('aria-valuenow', '35')
+})

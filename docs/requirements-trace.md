@@ -1,6 +1,6 @@
 # Requirements trace (Dec 4 2026, style guide v1.6)
 
-Each line of docs/requirements.md, as amended by docs/requirements-review.md, and the evidence that the app meets it. "Vitest" tests run in `npm run check`; "e2e" tests run in `npm run e2e` (Playwright, Chromium). Every row passed on the date above: 170 Vitest tests, 53 e2e tests.
+Each line of docs/requirements.md, as amended by docs/requirements-review.md, and the evidence that the app meets it. "Vitest" tests run in `npm run check`; "e2e" tests run in `npm run e2e` (Playwright, Chromium). Every row passed on the date above: 170 Vitest tests, 54 e2e tests.
 
 | Req | What it asks | Evidence | Status |
 |---|---|---|---|
@@ -32,4 +32,4 @@ Each line of docs/requirements.md, as amended by docs/requirements-review.md, an
 | R7 | Vitest checks the list at three or more bores | Vitest fit.test "R7 list at three bores (28, 32, 34)" | Met |
 | R8 | Any shaft size; 11 → [10, 12]; 12.5 → [12, 15]; 8 → "We cover 10 to 30 mm shafts" [10] | Vitest shaft.test; e2e workspace.spec "R8 shaft message" | Met |
 
-Beyond the requirements (decisions D9–D16): Drawing settings, hover preview, click to choose, load panel, CAD import and export, sample bearing, screen-reader support (e2e/a11y.spec.ts), tooltip readability (e2e/tooltips.spec.ts) and layout containment (e2e/layout.spec.ts).
+Beyond the requirements (decisions D9–D17): Drawing settings, hover preview, click to choose, load panel, CAD import and export, sample bearing, screen-reader support (e2e/a11y.spec.ts), tooltip readability (e2e/tooltips.spec.ts) and layout containment (e2e/layout.spec.ts), and a Housing bore Ø field kept in step with the handle (D17, e2e workspace.spec).

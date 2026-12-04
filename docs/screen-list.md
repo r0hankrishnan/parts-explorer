@@ -33,6 +33,7 @@ Any unknown hash (`#foo`) goes to `#/`. Hash routes keep refreshes working on Gi
 | Drawing settings (Settings icon) | `nav-settings` | Opens the Drawing settings panel in place of the tray (style guide §16). Pressed (`aria-pressed=true`) with the label "Editing drawing" while open. The panel's own 2D/3D toggle (`ds-view-2d`, `ds-view-3d`) shows one view's settings and switches the view | D9 |
 | Reset button (Reset icon) | `reset` | Clears saved state and returns to the first-run state; asks first with an inline "Reset workspace? [Reset] [Cancel]" | G6 |
 | Shaft field | `field-shaft` | Shaft diameter; any number (R8). Shaft change clears the tried bearing. | R3, R8, D3 |
+| Housing bore Ø field | `field-bore` | Housing bore, whole mm, shaft + 2 to 80 mm; synced with the bore handle; same change as a drag | R4, D17 |
 | Width field | `field-width` | Axial space, 4–25 mm; synced with the width handle | R3, R4, D4 |
 | Shaft material select | `select-shaft-mat` | 9 materials; default carbon steel | R3 |
 | Housing material select | `select-housing-mat` | 9 materials; default aluminum 6061 | R3 |
