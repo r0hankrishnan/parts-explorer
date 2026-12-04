@@ -1,8 +1,8 @@
 // Explore screen: 3D housing, sliders, status of the bearing being tried, what more space buys, and the tray.
 // AI-assisted (Claude); see ATTRIBUTION.md.
 import { useEffect, useMemo, useRef } from 'react'
-import { TYPES, TYPE_ORDER, byId } from '../data/catalog'
-import { evaluate, evaluateAll, fitCurve, fmt, ranges, upgrades, type Result } from '../lib/fit'
+import { TYPES, TYPE_ORDER, byId } from '../legacy/adapter'
+import { evaluate, evaluateAll, fitCurve, fmt, ranges, upgrades, type Result } from '../legacy/adapter'
 import { MAX_COMPARE, type Action, type State } from '../state'
 import { Icon } from '../components/Icon'
 import { Viewport } from '../components/Viewport'

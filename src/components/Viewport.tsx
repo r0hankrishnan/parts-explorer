@@ -1,7 +1,7 @@
 // React wrapper around the three.js Viewer. AI-assisted (Claude); see ATTRIBUTION.md.
 import { useEffect, useRef, useState } from 'react'
-import type { Bearing } from '../data/catalog'
-import { fmt } from '../lib/fit'
+import type { Bearing } from '../legacy/adapter'
+import { fmt } from '../legacy/adapter'
 import { Viewer } from '../three/viewer'
 
 interface Props {

@@ -1,7 +1,7 @@
 // Compare screen: up to three bearings side by side, each drawn to scale against your housing.
 // AI-assisted (Claude); see ATTRIBUTION.md.
-import { TYPES, byId } from '../data/catalog'
-import { evaluate, evaluateAll, fmt, type Result } from '../lib/fit'
+import { TYPES, byId } from '../legacy/adapter'
+import { evaluate, evaluateAll, fmt, type Result } from '../legacy/adapter'
 import { MAX_COMPARE, type Action, type State } from '../state'
 import { Icon } from '../components/Icon'
 

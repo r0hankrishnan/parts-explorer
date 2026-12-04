@@ -4,8 +4,8 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
-import { hasInnerRing, type Bearing } from '../data/catalog'
-import { ranges } from '../lib/fit'
+import { hasInnerRing, type Bearing } from '../legacy/adapter'
+import { ranges } from '../legacy/adapter'
 
 export interface ViewState {
   shaft: number

@@ -1,0 +1,11 @@
+# Click checks (Claude Code build run, Dec 4 2026)
+
+Run `npm run dev`, then open **http://localhost:5173/?debug** (the dev server prints the exact URL). GitHub Pages isn't set up yet, so every check below is on localhost. Cuts made under build-plan §8 are recorded at the bottom.
+
+## Phase 1: Numbers engine
+The engine has no UI yet; the numbers are checked by Vitest.
+1. Run `npm test`. Every test in `src/lib/__tests__/` passes (fit, housing, weight, tryBearing, shaft, format, catalog).
+2. Open http://localhost:5173/?debug. The old prototype UI loads with no blank page (it now reads the new 50-bearing catalog through a temporary adapter, `src/legacy/adapter.ts`).
+3. Skipped: the "deployed link works" check (GitHub Pages isn't set up; demo is on localhost).
+
+Notes: `.stylelintrc.json` and `.github/workflows/pages.yml` were missing from the starter zip (dotfiles); both were recreated from docs/repo-setup.md §4 and §7. Legacy lint errors remaining (allowed in Phase 1 only, removed in Phase 3): src/App.tsx, src/pages/Compare.tsx, Explore.tsx, Setup.tsx, StyleGuide.tsx, src/three/viewer.ts (53 errors: raw colors and px values).

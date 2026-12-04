@@ -1,8 +1,8 @@
 // App state: one reducer, saved to the browser so a refresh keeps your work.
 // AI-assisted (Claude); see ATTRIBUTION.md.
 import { useEffect, useReducer } from 'react'
-import { SHAFT_SIZES, byId } from './data/catalog'
-import { autoFit, defaultSpace, evaluateAll, ranges, type Space } from './lib/fit'
+import { SHAFT_SIZES, byId } from './legacy/adapter'
+import { autoFit, defaultSpace, evaluateAll, ranges, type Space } from './legacy/adapter'
 
 export interface State extends Space {
   cut: boolean

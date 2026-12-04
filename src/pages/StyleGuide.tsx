@@ -1,6 +1,6 @@
 // "Hello styles" (Technical Requirements, item 2): one of everything in the team's style guide,
 // rendered with the app's real CSS. AI-assisted (Claude); see ATTRIBUTION.md.
-import { Check, CircleHelp, Copy, FileUp, Info, RotateCcw, Ruler, TriangleAlert, X } from 'lucide-react'
+import { Checkmark as Check, Help as CircleHelp, Copy, DocumentImport as FileUp, Information as Info, Reset as RotateCcw, Ruler, WarningAlt as TriangleAlert, Close as X } from '../ui/icons'
 
 const COLORS: [string, string, string][] = [
   ['Blue', '#1F5FA8', '--blue'], ['Blue hover', '#184E8C', '--blue-hover'], ['Blue light', '#E6EEF8', '--blue-light'],

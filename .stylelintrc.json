@@ -1,0 +1,28 @@
+{
+  "plugins": ["stylelint-declaration-strict-value"],
+  "ignoreFiles": ["src/styles/legacy/**", "dist/**"],
+  "rules": {
+    "color-no-hex": true,
+    "color-named": "never",
+    "function-disallowed-list": ["rgb", "rgba", "hsl", "hsla", "hwb", "lab", "lch", "oklch", "oklab"],
+    "unit-disallowed-list": [
+      ["px", "rem", "em"],
+      {
+        "ignoreProperties": {
+          "px": ["/^(min-|max-)?(width|height)$/", "/^grid-template-(columns|rows)$/", "/^(top|right|bottom|left|inset)$/", "flex-basis", "/^--/"]
+        }
+      }
+    ],
+    "scale-unlimited/declaration-strict-value": [
+      ["/color$/", "fill", "stroke", "background", "font-size", "font-family", "font-weight", "line-height", "letter-spacing", "/^margin/", "/^padding/", "gap", "row-gap", "column-gap", "border-radius", "box-shadow", "z-index", "transition-duration", "animation-duration", "transition-timing-function"],
+      {
+        "ignoreValues": ["inherit", "initial", "unset", "transparent", "currentColor", "currentcolor", "none", "0", "auto", "normal", "/^calc\\(.*var\\(/", "/^-?var\\(/"],
+        "ignoreFunctions": false,
+        "disableFix": true
+      }
+    ]
+  },
+  "overrides": [
+    { "files": ["src/styles/tokens.css"], "rules": { "color-no-hex": null, "function-disallowed-list": null, "unit-disallowed-list": null, "scale-unlimited/declaration-strict-value": null } }
+  ]
+}

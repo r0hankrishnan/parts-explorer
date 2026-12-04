@@ -1,8 +1,8 @@
 // Setup screen: shaft size, housing envelope and loads, with a live preview of what fits.
 // AI-assisted (Claude); see ATTRIBUTION.md.
 import { useMemo } from 'react'
-import { SHAFT_SIZES, TYPES, TYPE_ORDER } from '../data/catalog'
-import { evaluateAll, fmt, forShaft, ranges } from '../lib/fit'
+import { SHAFT_SIZES, TYPES, TYPE_ORDER } from '../legacy/adapter'
+import { evaluateAll, fmt, forShaft, ranges } from '../legacy/adapter'
 import type { Action, State } from '../state'
 import { Icon } from '../components/Icon'
 
