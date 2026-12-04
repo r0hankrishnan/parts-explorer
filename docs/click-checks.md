@@ -77,3 +77,17 @@ Automated: `tests/styles-page.test.tsx` (R2: every manifest token and all 17 ico
 | Clicks around Styles | Pass | e2e, no console errors |
 | Drawing settings sliders to the extremes | Pass | clamped (tests/display.test.ts) |
 Not checked: browser zoom to 200% (should work: the tray scrolls; check by hand).
+
+## Phase 6: Harden and demo run
+GitHub Pages work skipped (not set up). Instead: `npm run build && npm run preview` (http://localhost:4173/) was opened in headless Chromium on `#/` (2D and 3D, Right view), `#compare` and `#styles`, with a reload on each: **no console errors or warnings, no failed requests**. Production bundle: main chunk 231 kB (71 kB gzip); three.js is loaded lazily in its own 491 kB chunk (125 kB gzip) only when 3D opens. `npm run check`: 149 Vitest tests, 0 warnings. `npm run e2e`: 17 passed.
+Demo rehearsal (about 2 minutes) on http://localhost:5173/ in a private window:
+1. The app opens on the 12 / 28 / 10 example with the hint strip; DevTools console is empty.
+2. Drag the housing wall up to 34: the count goes 2 → 4 fit while dragging and 6201 / 7201AW show "New". Drag back to 28.
+3. Try 6201: amber, "Outer diameter 4 mm too big", fix panel (2 → 4 fit, stays 50 mm). Apply fix.
+4. Switch to 3D, click Right: circles inside circles.
+5. Add 6001 and 6201 to Compare, open Compare (top bar), refresh the page there.
+6. Click View catalog page on 6001: nsk.com opens in a new tab.
+7. Refresh on `#styles` and `#compare`: both load.
+
+## Cuts (build-plan §8)
+None. Every phase finished well inside its budget (total build time about 25 minutes against 3 h 15 min), so no checkpoint triggered a cut. The optional Playwright drag test was built, not cut.
