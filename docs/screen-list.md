@@ -27,7 +27,7 @@ Any unknown hash (`#foo`) goes to `#/`. Hash routes keep refreshes working on Gi
 |---|---|---|---|
 | App title "Bearing Fit Explorer" | `app-title` | Page identity | R1 |
 | Compare (n) button | `nav-compare` | Opens S2; badge shows 0–3 | WF 6 |
-| Import from CAD | `nav-import` | Popover `import-panel`: drop zone, `import-choose` / `import-file`, summary `import-summary`, `import-apply`, `import-cancel`, `import-error` (style guide §8.13) | D15 |
+| Import from CAD | `nav-import` | Popover `import-panel`: drop zone, `import-choose` / `import-file`, summary `import-summary`, `import-skipped` (one per unreadable value), `import-apply`, `import-cancel`, `import-error`; after Apply `banner-import` (style guide §8.13) | D15 |
 | Export to CAD | `nav-export` | Menu `export-menu`: `export-txt`, `export-csv`, `export-dxf` | D15 |
 | Skip link | `skip-tray` | "Skip to bearing list", first Tab stop on the workspace; focuses the tray | §13 |
 | Drawing settings (Settings icon) | `nav-settings` | Opens the Drawing settings panel in place of the tray (style guide §16). Pressed (`aria-pressed=true`) with the label "Editing drawing" while open. The panel's own 2D/3D toggle (`ds-view-2d`, `ds-view-3d`) shows one view's settings and switches the view | D9 |
@@ -90,6 +90,7 @@ Any unknown hash (`#foo`) goes to `#/`. Hash routes keep refreshes working on Gi
 | S1.16 | **Loading 3D** | First switch to 3D (lazy chunk) | Skeleton in the canvas: "Loading 3D view" (≤ 1 s typical) | R5 |
 | S1.17 | **3D unavailable** | No WebGL | Banner: "3D isn't available in this browser. The 2D drawing has everything."; 2D stays selected | R5 |
 | S1.18 | **Saved state unreadable** | Corrupt or old-version localStorage | Defaults + info banner "Couldn't restore your last session. Started fresh." | G6 |
+| S1.18b | **Import with unreadable values** | A CAD file with a recognised name but no length (e2e/fixtures/cad/partly-broken.txt) | `import-skipped` warnings in the popover; after Apply the `banner-import` warning names the file and the values that stayed; Close, the next import or Reset clears it | D15 |
 | S1.19 | Narrow window | < 1024 px | Page scrolls sideways; nothing reflows | SG §4 |
 | S1.21 | **Drawing settings open** | Settings icon | The panel replaces the tray column; the drawing, 3D view, weights and chart stay visible and update live; Esc or Close returns to the tray; settings persist apart from the workspace | D9 |
 | S1.22 | **Previewing** | Hover a card 150 ms (or focus its Try) | `preview-bearing` dashed ghost in 2D, bearing shown in 3D; fix panel hidden; weights unchanged; leaving the card restores the tried bearing | D11 |

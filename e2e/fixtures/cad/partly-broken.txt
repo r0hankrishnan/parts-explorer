@@ -1,0 +1,3 @@
+"Shaft_d"= 12mm
+"Housing_bore"= twelve mm
+"Housing_width"= 10 furlongs

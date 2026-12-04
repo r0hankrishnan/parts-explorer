@@ -320,6 +320,8 @@ Background `--color-text`, text white, `--type-caption`, padding 4 8, `radius-sm
 - **Export** (ghost, Export; tooltip "Download these dimensions for your CAD model") opens a menu: "SolidWorks equations (.txt)", "Parameters for Fusion or Onshape (.csv)", "2D section sketch (.dxf)". Files are named `bearing-fit-12x28x10.txt`.
 - Variables (mm): Shaft_d, Shaft_length, Housing_bore, Housing_width, Housing_OD, and with a chosen bearing Bearing_d, Bearing_D, Bearing_B (plus Bearing_id in the CSV). Import also reads loose "Name = 0.5 in" lines and converts in, cm and m.
 - A button's tooltip hides while its popover is open.
+- **Unreadable values** (a recognised name whose value isn't a length, e.g. `"Housing_bore"= twelve mm`): before Apply, one warning banner per value in the popover, "Housing_bore ("twelve mm") couldn't be read, so the bore stays 28 mm"; after Apply, one dismissible warning banner under the top bar, "Couldn't read Housing_bore ("twelve mm") in arm.txt, so the bore stayed 28 mm." (several: "Couldn't read 2 values in arm.txt, so these stayed as they were: bore 28 mm, width 10 mm."). It stays until closed, the next import or Reset; not a toast (§8.12). A bad line is not reported when another line sets the same value.
+- **Errors** (`import-error`, nothing changes): every value unreadable: "Couldn't read Housing_bore ("??"). Use a length like 12 mm or 0.5 in."; no names found: "No shaft, bore or width found in that file."; empty: "That file is empty."; .xlsx, .xls or a renamed spreadsheet: "Excel files can't be read. Save the sheet as .csv and import that."; any other binary file: "That file isn't text. Import a .txt or .csv file."
 
 ### 8.12 Banner (inline, never a toast)
 Info: primary-light background with Information icon and text. Warning: conflict-light background with WarningAlt and conflict-strong text. One line.
@@ -364,6 +366,7 @@ Info: primary-light background with Information icon and text. Warning: conflict
 | Load higher than a bearing's rating | Card row 3 | "Rated 5.6 kN, below your 8 kN load" (WarningAlt) | Choose it: the load panel lists stronger bearings and the space each needs (§8.8b). The card never moves out of Fits. |
 | Shoulder data present (15 to 30 mm bearings) | Card Information tooltip, after Try | "Shaft shoulder ≥ 17 mm, housing shoulder ≤ 26 mm, corner radius ≤ 0.3 mm", with Help tooltip on "shoulder" | none (B2) |
 | Shoulder data missing (original 12) | Card Information tooltip, after Try | "Shoulder sizes: see catalog page" | none |
+| Import value unreadable | Import popover, then top banner (warning) | "Couldn't read Housing_bore ("twelve mm") in arm.txt, so the bore stayed 28 mm." (§8.13) | Close |
 | Saved state unreadable | Top banner (info) | "Couldn't restore your last session. Started fresh." | Close |
 | Compare full (3) | Tonal button disabled + tooltip | "Compare holds 3. Remove one first." | none |
 
@@ -430,6 +433,7 @@ A small, out-of-the-way panel for adjusting how the 2D and 3D drawings look. It'
 - **Tests:** every default equals this table; every value is clamped to its range; a corrupt saved value falls back to the default.
 
 ## 15. Change log
+- v1.7 (Dec 4): import error states and the unreadable-value warning (§8.13, §10).
 - v1.6 (Dec 4): D15 CAD import/export (§8.13, Export icon, 18 icons); D16 sample bearing in Drawing settings (§16); app mark and favicon (§7.1); screen-reader rules (§13); containment rule and check (§4); fix panel margin 16 on all sides; Load help copy; Styles link only with ?debug; "Copy NSK ID"; all 7 preset views shown, no overflow menu (§12).
 - v1.5 (Dec 4): D13 click a card to choose it (drag kept, no grip); D14 load panel (§8.8b) and the card load line with numbers; no middle dots anywhere (§11); tooltips in a top layer (§8.11); Drawing settings show one view at a time (§16); 3D wheel zoom (§12); "New" clears when a bearing is chosen (§8.6).
 - v1.4 (Dec 4): D12 3D overlap: steel rings by default, solid amber overlap without flicker, hover pulse (`--dur-pulse` 1200 ms, §6); "Conflict volume opacity" setting removed (§2.9, §12, §16).

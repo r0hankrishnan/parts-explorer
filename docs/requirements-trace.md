@@ -1,6 +1,6 @@
 # Requirements trace (Dec 4 2026, style guide v1.6)
 
-Each line of docs/requirements.md, as amended by docs/requirements-review.md, and the evidence that the app meets it. "Vitest" tests run in `npm run check`; "e2e" tests run in `npm run e2e` (Playwright, Chromium). Every row passed on the date above: 164 Vitest tests, 39 e2e tests.
+Each line of docs/requirements.md, as amended by docs/requirements-review.md, and the evidence that the app meets it. "Vitest" tests run in `npm run check`; "e2e" tests run in `npm run e2e` (Playwright, Chromium). Every row passed on the date above: 170 Vitest tests, 53 e2e tests.
 
 | Req | What it asks | Evidence | Status |
 |---|---|---|---|

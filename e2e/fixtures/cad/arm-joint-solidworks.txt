@@ -1,0 +1,9 @@
+"Shaft_d"= 12mm
+"Shaft_length"= 60mm
+"Housing_bore"= 32mm
+"Housing_width"= 10mm
+"Housing_OD"= 48mm
+"Bearing_d"= 12mm 'NSK 6201
+"Bearing_D"= 32mm
+"Bearing_B"= 10mm
+"D1@Sketch1"= 40mm

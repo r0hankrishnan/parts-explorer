@@ -142,3 +142,11 @@ On http://localhost:5173/ (no ?debug):
 ## Follow-up: preset views deselect after a manual move
 In 3D on http://localhost:5173/: Iso is selected. Drag to orbit: no view is selected. Click Iso: the camera eases back to the same Iso view and Iso is selected. Scroll to zoom: deselected again. A plain click on the model (no drag) keeps Iso selected.
 Browser tab icon: the bearing mark shows on the tab in Chrome, Firefox and Safari (hard reload with Cmd+Shift+R if an old icon is cached).
+
+## Follow-up: CAD import with mock files (style guide v1.7)
+On http://localhost:5173/, Import › Choose file (or drop) each file from e2e/fixtures/cad/:
+1. arm-joint-solidworks.txt: Shaft 12, Bore 32, Width 10, Bearing 6201; Apply chooses 6201 and it fits.
+2. arm-joint-inches.txt: Shaft 12.7, Bore 38, Width 10, with "Bore 38.1 mm is set to 38 mm" and "Width 9.52 mm is set to 10 mm" notes.
+3. arm-joint-parameters.csv: 15, 35, 11 and 6202. fusion-parameters.csv: 12, 34, 9. out-of-range.txt: bore set to 80, width to 25.
+4. partly-broken.txt: two amber warnings in the popover ("…so the bore stays 28 mm"); Apply: an amber banner under the top bar names partly-broken.txt and the values that stayed; Close removes it.
+5. broken.txt, meeting-notes.txt, empty.txt, parameters.xlsx, old-format.xls, photo-renamed.txt: one clear error line each, no Apply button, nothing changes.

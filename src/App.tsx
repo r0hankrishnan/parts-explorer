@@ -12,6 +12,7 @@ import { Banner } from './components/Banner'
 import { Button } from './components/Button'
 import { Tooltip } from './components/Tooltip'
 import { CadExport, CadImport } from './components/CadMenus'
+import { skippedBanner } from './lib/cad'
 import { BrandMark } from './ui/BrandMark'
 import { bearingById } from './lib/catalog'
 import { Compare as CompareIcon, Reset, Settings } from './ui/icons'
@@ -27,6 +28,8 @@ const readRoute = (): Route => {
 
 export default function App() {
   const { state, dispatch, corrupt, dismissCorrupt } = useStore()
+  // D15: values an import couldn't read stay as they were; this banner says which, until dismissed or replaced.
+  const [importWarning, setImportWarning] = useState<string | null>(null)
   const [confirmReset, setConfirmReset] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const closeSettings = useCallback(() => {
@@ -63,7 +66,8 @@ export default function App() {
         <div className="topbar-actions">
           <CadImport
             current={{ shaft: state.shaft, bore: state.bore, width: state.width }}
-            onApply={(p) => {
+            onApply={(p, file) => {
+              setImportWarning(p.skipped.length ? skippedBanner(file, p.skipped) : null)
               // D15: shaft first (it clears the tried bearing), then the space as one change, then the bearing.
               dispatch({ type: 'shaft', shaft: p.shaft })
               dispatch({ type: 'changeStart' })
@@ -112,7 +116,7 @@ export default function App() {
           {confirmReset ? (
             <span className="confirm t-body" role="group" aria-label="Reset workspace?">
               Reset workspace?
-              <Button variant="primary" size="sm" testid="reset-confirm" onClick={() => { dispatch({ type: 'reset' }); setConfirmReset(false); location.hash = '#/' }}>
+              <Button variant="primary" size="sm" testid="reset-confirm" onClick={() => { dispatch({ type: 'reset' }); setImportWarning(null); setConfirmReset(false); location.hash = '#/' }}>
                 Reset
               </Button>
               <Button variant="ghost" size="sm" testid="reset-cancel" onClick={() => setConfirmReset(false)}>
@@ -128,6 +132,11 @@ export default function App() {
           )}
         </div>
       </header>
+      {importWarning && (
+        <Banner kind="warning" testid="banner-import" onClose={() => setImportWarning(null)}>
+          {importWarning}
+        </Banner>
+      )}
       {corrupt && (
         <Banner testid="banner-corrupt" onClose={dismissCorrupt}>
           Couldn't restore your last session. Started fresh.

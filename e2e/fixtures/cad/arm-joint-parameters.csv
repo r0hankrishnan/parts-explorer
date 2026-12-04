@@ -1,0 +1,5 @@
+name,value,unit,comment
+Shaft_d,15,mm,shaft
+Housing_bore,35,mm,bore
+Housing_width,11,mm,width
+Bearing_id,6202,,chosen bearing

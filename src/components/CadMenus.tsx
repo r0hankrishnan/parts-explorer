@@ -1,9 +1,10 @@
 // Top-bar CAD import and export (D15, style guide §8.13). Import reads a SolidWorks equations file or a
 // parameters CSV, shows what it will change, then applies; Export downloads the current dimensions.
 import { useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react'
-import { cadFileName, parseCad, planImport, toCsv, toDxf, toEquations, type CadSpace, type ImportPlan } from '../lib/cad'
+import { cadFileName, fileKind, IMPORT_ERRORS, parseCad, planImport, skippedLine, toCsv, toDxf, toEquations, unreadableError, type CadSpace, type ImportPlan } from '../lib/cad'
 import { num } from '../lib/format'
 import { DocumentImport, Export } from '../ui/icons'
+import { Banner } from './Banner'
 import { Button } from './Button'
 import { Tooltip } from './Tooltip'
 
@@ -87,10 +88,11 @@ export function CadExport({ space }: { space: CadSpace }) {
   )
 }
 
-export function CadImport({ current, onApply }: { current: { shaft: number; bore: number; width: number }; onApply: (p: ImportPlan) => void }) {
+export function CadImport({ current, onApply }: { current: { shaft: number; bore: number; width: number }; onApply: (p: ImportPlan, file: string) => void }) {
   const pop = usePopover()
   const input = useRef<HTMLInputElement>(null)
   const [plan, setPlan] = useState<ImportPlan | null>(null)
+  const [file, setFile] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [over, setOver] = useState(false)
   const reset = () => {
@@ -100,10 +102,15 @@ export function CadImport({ current, onApply }: { current: { shaft: number; bore
   const read = async (f: File | undefined) => {
     if (!f) return
     reset()
+    setFile(f.name)
     try {
-      const p = planImport(parseCad(await f.text()), current)
+      const bytes = new Uint8Array(await f.arrayBuffer())
+      const kind = fileKind(f.name, bytes)
+      if (kind !== 'text') return setError(IMPORT_ERRORS[kind])
+      const r = parseCad(new TextDecoder().decode(bytes))
+      const p = planImport(r, current)
       if (p) setPlan(p)
-      else setError('No shaft, bore or width found in that file.')
+      else setError(r.problems.length ? unreadableError(r.problems) : IMPORT_ERRORS.nothing)
     } catch {
       setError("Couldn't read that file.")
     }
@@ -149,7 +156,7 @@ export function CadImport({ current, onApply }: { current: { shaft: number; bore
             <input
               ref={input}
               type="file"
-              accept=".txt,.csv,text/plain,text/csv"
+              accept=".txt,.csv,.xlsx,.xls,text/plain,text/csv"
               hidden
               data-testid="import-file"
               onChange={(e) => {
@@ -182,6 +189,11 @@ export function CadImport({ current, onApply }: { current: { shaft: number; bore
                   </>
                 )}
               </dl>
+              {plan.skipped.map((s, i) => (
+                <Banner key={`skip-${i}`} kind="warning" testid="import-skipped">
+                  {skippedLine(s)}
+                </Banner>
+              ))}
               {plan.notes.map((n) => (
                 <p key={n} className="t-small muted">
                   {n}
@@ -192,7 +204,7 @@ export function CadImport({ current, onApply }: { current: { shaft: number; bore
                   variant="primary"
                   testid="import-apply"
                   onClick={() => {
-                    onApply(plan)
+                    onApply(plan, file)
                     pop.setOpen(false)
                   }}
                 >
