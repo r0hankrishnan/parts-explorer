@@ -18,7 +18,7 @@ export const SIZES = {
   'radius-sm': '4px', 'radius-md': '8px', 'radius-full': '999px',
   'border-w': '1px', 'border-w-emph': '2px',
   'shadow-raised': '0 2px 6px rgb(20 33 43 / 0.12)', 'shadow-drag': '0 6px 16px rgb(20 33 43 / 0.2)',
-  'dur-fast': '120ms', 'dur-base': '200ms', 'dur-camera': '400ms', 'dur-pulse': '1200ms', 'ease-standard': 'cubic-bezier(0.2, 0, 0, 1)',
+  'dur-fast': '120ms', 'dur-base': '200ms', 'dur-camera': '400ms', 'dur-pulse': '3000ms', 'ease-standard': 'cubic-bezier(0.2, 0, 0, 1)',
   'z-base': '0', 'z-sticky': '10', 'z-drag': '100', 'z-tooltip': '200',
 } as const;
 // Text/background pairs the UI uses, with the minimum ratio each must meet (WCAG AA: 4.5 text, 3 UI parts).

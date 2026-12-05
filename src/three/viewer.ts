@@ -56,7 +56,9 @@ export class Viewer {
   private overlapObjs = new Set<THREE.Object3D>()
   private ray = new THREE.Raycaster()
   private hot = false
-  private hotT0 = 0
+  /** Current overlap glow; eases toward the pulse while hovered and back to 0 after, so it never snaps. */
+  private glow = 0
+  private lastT = 0
   onFps: ((fps: number) => void) | null = null
   /** The user orbited, panned or zoomed: the camera is no longer at a preset view. */
   onUserMove: (() => void) | null = null
@@ -183,7 +185,6 @@ export class Viewer {
   }
 
   private setHot(on: boolean) {
-    if (on && !this.hot) this.hotT0 = performance.now()
     this.hot = on
   }
 
@@ -371,12 +372,22 @@ export class Viewer {
     })
   }
 
-  /** Overlap glow toward conflict-light while hovered: eases between 0.1 and 0.5 over --dur-pulse; steady 0.3 when motion is reduced. */
+  /** Overlap glow toward conflict-light while hovered: a slow breath between 0.05 and 0.25 over --dur-pulse; steady 0.15 when motion is reduced. */
   private pulse(now: number) {
     const period = parseFloat(token('dur-pulse'))
-    if (!period || reduceMotion()) return 0.3
-    const k = 0.5 - 0.5 * Math.cos((TAU * (now - this.hotT0)) / period)
-    return 0.1 + 0.4 * k
+    if (!period || reduceMotion()) return 0.15
+    const k = 0.5 - 0.5 * Math.cos((TAU * now) / period)
+    return 0.05 + 0.2 * k
+  }
+
+  /** Eases the glow toward its target (time constant --dur-pulse / 6), so crossing shared faces or entering and leaving never flashes. */
+  private ease(now: number) {
+    const dt = Math.min(100, now - (this.lastT || now))
+    this.lastT = now
+    const target = this.hot ? this.pulse(now) : 0
+    const tau = parseFloat(token('dur-pulse')) / 6
+    this.glow = !tau || reduceMotion() ? target : this.glow + (target - this.glow) * (1 - Math.exp(-dt / tau))
+    return this.glow
   }
 
   private loop = (now: number) => {
@@ -388,7 +399,7 @@ export class Viewer {
       if (k >= 1) this.tween = null
     }
     this.controls.update()
-    if (this.overlapMat) this.overlapMat.emissiveIntensity = this.hot ? this.pulse(now) : 0
+    if (this.overlapMat) this.overlapMat.emissiveIntensity = this.ease(now)
     const w = this.host.clientWidth
     const h = this.host.clientHeight
     const r = this.renderer

@@ -181,7 +181,7 @@ Rules:
 | `--dur-fast` | 120 ms | Hover, pressed and focus changes |
 | `--dur-base` | 200 ms | "New" highlight fade-in; fix-panel open; 3D housing resize settling |
 | `--dur-camera` | 400 ms | 3D preset view moves (R5: "about 0.4 seconds") |
-| `--dur-pulse` | 1200 ms | One cycle of the 3D overlap glow while the mouse is on it (D12) |
+| `--dur-pulse` | 3000 ms | One slow cycle of the 3D overlap glow while the mouse is on it (D12; v1.10, was 1200 ms) |
 | `--ease-standard` | cubic-bezier(0.2, 0, 0, 1) | Everything |
 
 Rules:
@@ -392,7 +392,7 @@ Info: primary-light background with Information icon and text. Warning: conflict
 
 ## 12. 3D scene (R5; also see the look reference artifact in Step 3)
 - Clear color `--color-bg-app` (read from CSS at runtime). Shaft and housing use the material swatch colors. Metals (steels, cast iron, aluminum, titanium, brass) use metalness 0.6 and roughness 0.4; plastics (acetal, nylon, PLA, PETG) use metalness 0 and roughness 0.7.
-- Bearing rings: stainless steel from the catalog data, whether or not the bearing fits (D12; Drawing settings can switch to a status tint or full status color). The overlap with the housing is a **solid** conflict-amber volume with plain conflict cut faces, drawn with a polygon offset so it never flickers against the faces it shares with the outer ring and the housing bore. While the mouse is on it, it glows softly toward `--color-conflict-light` (emissive 0.1–0.5) over `--dur-pulse`; steady 0.3 with reduced motion. Other cut faces use the section hatch in `--color-line`.
+- Bearing rings: stainless steel from the catalog data, whether or not the bearing fits (D12; Drawing settings can switch to a status tint or full status color). The overlap with the housing is a **solid** conflict-amber volume with plain conflict cut faces, drawn with a polygon offset so it never flickers against the faces it shares with the outer ring and the housing bore. While the mouse is on it, it glows softly toward `--color-conflict-light` (emissive 0.05–0.25, one slow breath per `--dur-pulse`), easing in and out rather than switching on; steady 0.15 with reduced motion. Other cut faces use the section hatch in `--color-line`.
 - The axis widget is monochrome: `--color-line-strong` lines with X, Y and Z text labels. CAD's usual red/green/blue would add three colors outside the palette. (TD default; we can revisit in Step 3)
 - Zoom (v1.5): our own wheel handler instead of OrbitControls' (which moves a fixed 5% per wheel event whatever the scroll amount, and only toward the center). Zoom is proportional to the scroll amount, trackpad pinch works, it zooms toward the point under the cursor, and the distance is limited to 0.6× to 8× the scene size.
 - Preset buttons: Iso, Front, Right, Top, Bottom, Back and Left, all in one segmented control (R5; v1.6, the overflow menu was removed because the toolbar has room). The selected preset clears as soon as the user orbits, pans or zooms (the view no longer matches it), and clicking any preset, including the last one, moves the camera there and clears leftover orbit momentum so it lands exactly (v1.6). Camera moves take `--dur-camera`.
@@ -442,6 +442,7 @@ A small, out-of-the-way panel for adjusting how the 2D and 3D drawings look. It'
 - **Tests:** every default equals this table; every value is clamped to its range; a corrupt saved value falls back to the default.
 
 ## 15. Change log
+- v1.10 (Dec 5): slower, softer 3D overlap pulse (team request: it flashed too aggressively): `--dur-pulse` 1200 → 3000 ms, glow 0.05–0.25 (was 0.1–0.5), and the glow eases in and out instead of snapping when the mouse enters, leaves or crosses a shared face (§6, §12).
 - v1.9 (Dec 4): D18 materials: separate shaft and housing lists, 3 new materials (4140 alloy steel, gray cast iron, PETG), 12 swatches (§2.8, §8.3); material-aware mounting notes on cards and Compare (§8.6); a multi-line reason or note keeps its icon on the first line.
 - v1.8 (Dec 4): D17 Housing bore Ø number field in the toolbar (§4, §8.2); dimension label "Housing bore Ø 28 mm" (§9); narrower number inputs so the toolbar stays one row at 1280.
 - v1.7 (Dec 4): import error states and the unreadable-value warning (§8.13, §10).

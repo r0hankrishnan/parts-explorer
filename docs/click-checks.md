@@ -13,7 +13,7 @@ Run `npm run dev` and open http://localhost:5173/ (add `?debug` for the drag and
 
 ## 3D (R5)
 8. Switch to 3D: the cutaway loads. All 7 preset views are in one row; each eases the camera in about 0.4 s. Orbit or zoom: the preset deselects; click it again to return.
-9. Choose 6201 in 3D: steel rings, the overlap in solid amber with a soft pulse on hover, no flicker.
+9. Choose 6201 in 3D: steel rings, the overlap in solid amber; with the mouse on it, a slow 3 s glow that fades in and out, no flashing, even when you move across it.
 
 ## CAD import and export (D15)
 10. Export: the .txt, .csv and .dxf download as `bearing-fit-12x28x10.*`.
