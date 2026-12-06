@@ -9,3 +9,15 @@ export function tokenPx(name: string, fallback = 0): number {
   const v = parseFloat(token(name))
   return Number.isFinite(v) ? v : fallback
 }
+/** A CSS time as milliseconds. The production CSS minifier rewrites "3000ms" as "3s", so both units must be read. */
+export function parseMs(v: string): number {
+  const n = parseFloat(v)
+  if (!Number.isFinite(n)) return NaN
+  return /\d\s*s$/i.test(v.trim()) && !/ms$/i.test(v.trim()) ? n * 1000 : n
+}
+/** A duration token in ms, e.g. tokenMs('dur-pulse') → 3000 whether the CSS says "3000ms" or "3s". */
+export function tokenMs(name: string, fallback = 0): number {
+  if (typeof document === 'undefined') return fallback
+  const v = parseMs(token(name))
+  return Number.isFinite(v) ? v : fallback
+}

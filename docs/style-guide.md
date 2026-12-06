@@ -442,7 +442,7 @@ A small, out-of-the-way panel for adjusting how the 2D and 3D drawings look. It'
 - **Tests:** every default equals this table; every value is clamped to its range; a corrupt saved value falls back to the default.
 
 ## 15. Change log
-- v1.10 (Dec 5): slower, softer 3D overlap pulse (team request: it flashed too aggressively): `--dur-pulse` 1200 → 3000 ms, glow 0.05–0.25 (was 0.1–0.5), and the glow eases in and out instead of snapping when the mouse enters, leaves or crosses a shared face (§6, §12).
+- v1.10 (Dec 5): slower, softer 3D overlap pulse (team request: it flashed too aggressively): `--dur-pulse` 1200 → 3000 ms, glow 0.05–0.25 (was 0.1–0.5), and the glow eases in and out instead of snapping when the mouse enters, leaves or crosses a shared face (§6, §12). Code reads duration tokens with `tokenMs()`, never `parseFloat`: the production CSS writes "3000ms" as "3s".
 - v1.9 (Dec 4): D18 materials: separate shaft and housing lists, 3 new materials (4140 alloy steel, gray cast iron, PETG), 12 swatches (§2.8, §8.3); material-aware mounting notes on cards and Compare (§8.6); a multi-line reason or note keeps its icon on the first line.
 - v1.8 (Dec 4): D17 Housing bore Ø number field in the toolbar (§4, §8.2); dimension label "Housing bore Ø 28 mm" (§9); narrower number inputs so the toolbar stays one row at 1280.
 - v1.7 (Dec 4): import error states and the unreadable-value warning (§8.13, §10).

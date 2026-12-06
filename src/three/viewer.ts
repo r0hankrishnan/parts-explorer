@@ -11,7 +11,7 @@ import { type Bearing, type Material } from '../lib/catalog'
 import { outsideDiameter } from '../lib/housing'
 import { SHAFT_LENGTH_MM } from '../lib/weight'
 import { AXIS_RGB, type Display } from '../styles/display'
-import { token } from '../styles/token'
+import { token, tokenMs } from '../styles/token'
 
 export type Cam = 'iso' | 'front' | 'right' | 'top' | 'bottom' | 'back' | 'left'
 
@@ -374,7 +374,7 @@ export class Viewer {
 
   /** Overlap glow toward conflict-light while hovered: a slow breath between 0.05 and 0.25 over --dur-pulse; steady 0.15 when motion is reduced. */
   private pulse(now: number) {
-    const period = parseFloat(token('dur-pulse'))
+    const period = tokenMs('dur-pulse')
     if (!period || reduceMotion()) return 0.15
     const k = 0.5 - 0.5 * Math.cos((TAU * now) / period)
     return 0.05 + 0.2 * k
@@ -385,7 +385,7 @@ export class Viewer {
     const dt = Math.min(100, now - (this.lastT || now))
     this.lastT = now
     const target = this.hot ? this.pulse(now) : 0
-    const tau = parseFloat(token('dur-pulse')) / 6
+    const tau = tokenMs('dur-pulse') / 6
     this.glow = !tau || reduceMotion() ? target : this.glow + (target - this.glow) * (1 - Math.exp(-dt / tau))
     return this.glow
   }
