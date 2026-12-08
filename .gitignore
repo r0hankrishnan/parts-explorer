@@ -157,7 +157,10 @@ vite.config.ts.timestamp-*
 .nx/migrate-runs
 test-results/
 playwright-report/
+
+#PPTS
 *.pptx
 
 # Personal case study kit (copied out by hand)
 case-study/
+*.pdf

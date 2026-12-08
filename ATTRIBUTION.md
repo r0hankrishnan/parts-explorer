@@ -1,7 +1,7 @@
 # Attribution
 
 ## AI-generated code
-Large parts of this code were written with Claude Code (Anthropic) from prompts written by the team (six phase prompts from a build plan written in the planning chat; the plan was removed from docs/ once built and is in git history). The team reviewed, tested and can explain every file. Per-session log:
+Large parts of this code were written with Claude Code (Anthropic) from prompts written by Claude via plan mode. Per-session log:
 - Phase 1 (2026-12-04): numbers engine in src/lib (catalog.ts, fit.ts, housing.ts, weight.ts, shaft.ts, tryBearing.ts, format.ts) with 23 named Vitest tests in src/lib/__tests__/; old catalog.ts and its tests deleted; temporary src/legacy/adapter.ts so the old UI compiles; .stylelintrc.json and the Pages workflow recreated from the repo setup plan.
 - Phase 2 (2026-12-04): 2D half-section drawing in SVG mm units (src/drawing2d: Drawing2D.tsx, useSvgDrag.ts, geometry.ts) with getScreenCTM drag, pointer capture on the svg and keyboard sliders; new store (src/state, key bfe:v2); new Workspace shell and app.css on tokens; ?debug overlay (src/debug); Playwright tracking test e2e/drag.spec.ts (3 tests).
 - Phase 3 (2026-12-04): components on tokens and Carbon icons (Button, NumberField, Select, Segmented, Pill, Tooltip, Help, Banner, BearingCard, Tray, FixPanel, WeightsPanel), Try and card drag-and-drop (useCardDrag), Apply fix with "New" cards, catalog/series links, Copy ID, load and shoulder lines, top bar with Compare and Reset; deleted the Setup screen, hover preview, old 3D viewer and src/styles/legacy; CI runs npm run check. e2e/workspace.spec.ts (5 tests).
@@ -21,20 +21,12 @@ Large parts of this code were written with Claude Code (Anthropic) from prompts 
 - Overlap pulse (2026-12-05): the 3D overlap glow is slower (`--dur-pulse` 3000 ms), softer (0.05–0.25) and eases in and out instead of snapping and restarting each time the hover test flips (src/three/viewer.ts).
 - Materials (2026-12-04): D18 per-part material lists (catalog.json `parts`, `housingFit`, `shaftNote`; 4140 alloy steel, gray cast iron, PETG added) and material-aware mounting notes (`mountingNotes` in src/content/copy.ts) on cards and Compare; tests/materials.test.ts; the layout check visits an aluminum shaft with a PETG housing.
 - Drawing labels (2026-12-04): dimension lines are drawn before their labels, so the longer "Housing bore Ø" label no longer has the outside-Ø line running through it; the settings/3D tooltip test gets a 90 s budget (it ran close to the 30 s default).
-
-### Earlier prototype (before Dec 4)
-The first prototype (replaced during the Dec 4 build) was generated with Claude (Anthropic) from these prompts:
-1. "Mockup this product. Make it a working prototype" (with the project description and assignment)
-2. "Instead, can the viewfinder be a nice 3D mockup that allows for 3D manipulation (rotation) with an axis in the lower right of the viewfinder that lets you snap to XYZ axes and also follows the rotations applied to the object? The 3D object should look like it does in real life and when we hover on a particular bearing, we should see a realistic 3D render inserted into the space. If we're hovering on one that doesn't fit, we should see it inserted in a different color with the specific section that intersections with the housing highlighted and an option to auto-adjust the housing to fit that bearing. Also get rid of the weird symbols, are they there for a reason? Like the Ø."
-3. A request to fix the 3D view not loading in the Claude viewer.
-4. Planning questions about turning the prototype into a working web app, followed by a request to build it in Vite + React with a repo named parts-explorer.
-
-<!-- Team: replace items 3 and 4 with the exact prompt text from the chat, as the course requires exact prompts for non-code AI use. -->
-
-## AI use outside code
-Planning (requirements review, style guide, screen list, build plan) used Claude (claude.ai) with the prompts recorded in docs/decision-log-and-ai-use.md. All design decisions were made by the team (decision log D1–D18).
+- Docs clean-up (2026-12-07): the decision log (renamed docs/decision-log.md) is now only the D1–D18 table; README rewritten around the design; CLAUDE.md and README pointers updated.
 - Style-guide enforcement (eslint-rules/style-tokens.js, .stylelintrc.json, src/styles/tokens.css, tokens.manifest.ts, token.ts, display.ts, src/ui/icons.ts, tests/tokens.test.ts, tests/lint-rules.test.ts, tests/display.test.ts) was written with Claude (claude.ai) and tested before handoff. `.stylelintrc.json` was missing from the starter zip and was recreated by Claude Code from the repo setup plan (removed after the build; in git history).
 - docs/ (style guide, screen list, requirements review, decision log; also a build plan and repo setup plan, removed after the build and kept in git history) was drafted with Claude from the team's research and requirements.
+
+## Outside Code
+The Figma Make's high fidelity prototype code was exported and used as a skeleton for this project. 
 
 ## Data
 Bearing dimensions, load ratings, masses and links: NSK online catalog (nsk.com), collected by the team (src/data/catalog.json). Masses marked "(est.)" are estimated as 0.65 × a solid steel ring of the same size. Fonts: IBM Plex (SIL OFL), self-hosted via @fontsource. Icons: IBM Carbon (Apache 2.0). 3D: three.js (MIT), including OrbitControls and RoomEnvironment from its examples. React, Vite, Vitest, Playwright (MIT / Apache 2.0).

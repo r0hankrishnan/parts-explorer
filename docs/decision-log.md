@@ -1,28 +1,6 @@
-# Decision log and AI-use record (for the synopsis and case studies)
+# Decision log
 
-The assignment requires that "any AI use must be credited. AI use for any part other than programming must be accompanied by the exact prompt used. All design ideas must be your own."
-
-How we used AI in the planning chat: Claude reviewed our requirements and research, checked numbers and facts, and laid out options with tradeoffs. **The team made every design decision** below; the "Options" column shows what was on the table.
-
-## AI prompts (exact text)
-**Prompt 1 (planning chat, Claude, Dec 4 2026). Used for: requirements review, style guide, screen list, repo and build plan.**
-
-> We're building the Bearing Fit Explorer for our final project, and I have about 4.5 hours before our TA meeting, where the TA will use the app themselves. Please read every doc in this project first, especially `claude/prototype-handoff.md`, the Technical Requirements Draft (updated today), `claude/catalog.json`, the wireframe image, the user interviews and the background research. I'm not a mechanical engineer; `claude/glossary.md` explains the terms.
-> Work through these steps with me in order. Finish each one, get my OK, and save the result as a project doc before moving on:
->
-> 1. Requirements and style guide. Check the requirements for gaps, contradictions, or anything the TA could poke holes in. Help me decide the open icon question (Carbon vs. lucide). Also walk through the style guide decisions with me so we can make sure it is sufficiently broad (covers more than just fonts and colors). Then write the final style guide as a doc: every token, which component uses what, and the rules.
-> 2. Screen list. From the wireframe and the scenario, list every screen and state: empty, loading, error, conflict, nothing fits. Note what each element does and which requirement it satisfies. Flag anything the TA might try that we haven't covered. We should have a detailed screen list from this, including adding screens if the discussion goes that way.
-> 3. Project setup and style enforcement. Plan the repo, starting from our existing code (`parts-explorer.zip`, described in the handoff), not from scratch. I want the style guide enforced deterministically: lint rules that reject any color, font, size or icon outside the tokens, plus tests. Include the CLAUDE.md contents and the exact checks to run after every change. I will also likely want some changes to the way the 3D and 2D models look so have the artifact ready for me to reference.
-> 4. Build plan for Claude Code. 5–7 phases in order, each small enough for one session, each with a copy-paste prompt and a concrete done check: named Vitest tests for every number in the requirements, or a specific thing to click. Put the riskiest parts first (the 2D drag, weights, Try). Include what to cut first if I fall behind, and the deploy steps for GitHub Pages.
->
-> Be direct about tradeoffs and time. Ask me questions when something is genuinely my call, but don't stall on things with an obvious default. Every design decision should trace back to our research or requirements, because I have to defend all of them. Add documentation that will be required in my individual and team final outputs as required by the project description document (synopsis report, individual case study report).
-
-**Follow-up answers given in the chat (exact text):**
-- Step 3 review: "I think this is fine for now. One thing is that the looks of the diagrams should be moderately adjustable (as it seems pretty easy to implement) in some type of hidden away settings panel. Tho it should be a format in which the sliders and review pane of changes are both visible at the same time so I don't have to make a change with the slider then scroll up to see what changed)." 
-- Shaft input question: "How realistic to the engineering scenario is 7 standard sizes? I'm not a mechanical engineer but I wonder if that would feel limiting? If we have bearings for 15, why wouldn't they work for 11?"
-- Then: "Ok do Any number + explain but we must avoid having long wordy copy in the app. It should be intuitive and easy to see and understand. Also really make sure this is correct. I don't have the expertise to fact check this but the TA might and I won't really be able to say much other than "we tried to research the process online and came to this decision"."
-
-*Programming prompts need credit but not the exact text. The six Claude Code phase prompts came from the build plan written in this chat (docs/build-plan.md, removed after the build; see git history before Dec 4 evening). Later Claude Code requests are summarised per session in ATTRIBUTION.md.*
+The team made every design decision below; the "Options considered" column shows what was on the table.
 
 ## Decisions
 | # | Decision | Options considered | Chosen by | Why (source) |
@@ -45,18 +23,3 @@ How we used AI in the planning chat: Claude reviewed our requirements and resear
 | D17 | A "Housing bore Ø" number field in the toolbar, after Shaft, kept in step with the bore handle; the drawing's label reads "Housing bore Ø 28 mm" | Drag only (v1.0 to v1.7); rename the labels only | Team (Dec 4) | The housing bore is the main dimension and the early prototype had a field for it; it was dropped in the Phase 3 redesign without a recorded decision. Width already had both a handle and a field. A field lets people type a size from their drawing and is easier with a keyboard or screen reader. The drag stays the main interaction (R4). "Housing bore" says which hole it is (glossary: the bearing has a bore too). |
 | D18 | Separate shaft and housing material lists (shaft: metals only; housing adds gray cast iron and PETG; 4140 added for shafts), and mounting notes that follow the materials (aluminum and brass expand, plastics creep, printed bores are tested, soft or galling shafts) | One shared list of 9; lists only; notes only | Team (Dec 4, after a materials audit) | The shared list offered plastic and brass shafts, which don't carry a ball bearing's inner ring; cast iron, the usual housing material, was missing. "A bearing can fit and still be wrong" (I3): a press fit in aluminum loosens when warm and plastic creeps, so one fixed mounting note misled. Carbon steel and Al 6061 keep their densities, so every requirement weight holds. |
 | D5 | Gaps G1–G9 resolved by default | see requirements.md, "Gaps resolved by default" | Team accepted defaults | see requirements.md |
-
-## What the synopsis needs (checklist; assignment PDF)
-- [ ] One-paragraph reflection: schedule, what slipped, scope management, what we'd do differently. *(Draft material: the Dec 4 catalog expansion and the 2D drag fix came late; we cut or kept items using the build plan's cut list.)*
-- [ ] User summaries and representations (the interview summaries and the three needs; add a persona or empathy map if we have one)
-- [ ] Sketches, labeled by member (at least 2 each)
-- [ ] Lo-fi prototype image (low fidelity prototype.png)
-- [ ] All AI prompts with labels (this doc)
-- [ ] Links: narrated hi-res demo video; slides; **public** GitHub repo parts-explorer (with ATTRIBUTION.md); deployed Pages link. Check each link in a private window.
-
-## What each individual case study needs
-- My contributions (named), with before/after images
-- Process: research → sketches → wireframe → hi-fi → requirements → build, with *my* decisions called out (use this table, citing the D# rows I owned)
-- AI use: which tool, what for, the prompts (this doc)
-- Outcome: screenshots, link, what I'd change
-- Due Dec 7 (Gradescope), plus the team dynamics questionnaire by Dec 7 at 11:59 PM
